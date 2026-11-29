@@ -6,24 +6,28 @@
     <title>NEON NEXUS // Cyber Arcade</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js for 3D Shooter -->
+    <!-- Three.js for 3D Shooter & 3D Multiplayer Car Sim -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <!-- PeerJS for Serverless P2P Online Multiplayer (Works on GitHub Pages!) -->
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-    <!-- Google Fonts: Orbitron & Rajdhani for Cyber/Neon look -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Orbitron & Rajdhani -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
     
     <style>
         :root {
-            --neon-blue: #00f3ff;
-            --neon-dark: #030712;
-            --neon-panel: rgba(6, 18, 38, 0.85);
-            --neon-glow: 0 0 10px rgba(0, 243, 255, 0.7), 0 0 20px rgba(0, 243, 255, 0.4);
+            --neon-primary: #00e5ff;
+            --neon-secondary: #2979ff;
+            --neon-accent: #7c4dff;
+            --bg-deep: #040814;
+            --bg-surface: rgba(10, 19, 40, 0.72);
         }
 
         body {
-            background-color: var(--neon-dark);
-            color: #e0f7fa;
+            background-color: var(--bg-deep);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(41, 121, 255, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(0, 229, 255, 0.12) 0%, transparent 45%);
+            color: #e2f1ff;
             font-family: 'Rajdhani', sans-serif;
             overflow-x: hidden;
             margin: 0;
@@ -45,66 +49,79 @@
             z-index: 9999;
         }
 
-        /* Neon Styling */
-        .neon-border {
-            border: 1px solid var(--neon-blue);
-            box-shadow: var(--neon-glow), inset 0 0 10px rgba(0, 243, 255, 0.2);
+        /* Refined, Sleek Neon Glassmorphism */
+        .neon-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(0, 229, 255, 0.22);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .neon-text {
-            color: var(--neon-blue);
-            text-shadow: 0 0 8px rgba(0, 243, 255, 0.8);
+        .neon-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 229, 255, 0.75);
+            box-shadow: 
+                0 12px 35px rgba(0, 229, 255, 0.18),
+                0 0 18px rgba(41, 121, 255, 0.3),
+                inset 0 0 15px rgba(0, 229, 255, 0.08);
+        }
+
+        .neon-panel {
+            background: rgba(7, 13, 28, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 229, 255, 0.28);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 229, 255, 0.08);
+        }
+
+        .neon-title {
+            background: linear-gradient(90deg, #ffffff 0%, #00e5ff 50%, #3d8bff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.35));
         }
 
         .neon-btn {
-            background: rgba(0, 243, 255, 0.1);
-            border: 1px solid var(--neon-blue);
-            color: var(--neon-blue);
-            box-shadow: 0 0 8px rgba(0, 243, 255, 0.3);
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.14) 0%, rgba(41, 121, 255, 0.18) 100%);
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            color: #7ceeff;
+            box-shadow: 0 2px 10px rgba(0, 229, 255, 0.12);
             transition: all 0.2s ease;
             cursor: pointer;
         }
 
         .neon-btn:hover {
-            background: var(--neon-blue);
+            background: linear-gradient(135deg, #00e5ff 0%, #2979ff 100%);
             color: #030712;
-            box-shadow: 0 0 15px var(--neon-blue), 0 0 30px var(--neon-blue);
-            transform: translateY(-2px);
+            border-color: #00e5ff;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.55);
+            transform: translateY(-1px);
         }
 
         .neon-btn:active {
             transform: translateY(1px);
         }
 
-        .game-card {
-            background: var(--neon-panel);
-            backdrop-filter: blur(8px);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .game-card:hover {
-            transform: translateY(-5px) scale(1.02);
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.6), inset 0 0 15px rgba(0, 243, 255, 0.3);
-        }
-
-        /* Background Grid */
+        /* Subtle Perspective Grid */
         .bg-grid {
-            background-size: 40px 40px;
+            background-size: 48px 48px;
             background-image: 
-                linear-gradient(to right, rgba(0, 243, 255, 0.05) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+                linear-gradient(to right, rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(41, 121, 255, 0.035) 1px, transparent 1px);
         }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #030712; }
-        ::-webkit-scrollbar-thumb { background: #00f3ff; border-radius: 4px; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #040814; }
+        ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00e5ff; }
 
         canvas.game-canvas {
-            background: #020617;
-            border: 2px solid var(--neon-blue);
-            box-shadow: var(--neon-glow);
-            border-radius: 8px;
+            background: #030712;
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.15);
+            border-radius: 12px;
             display: block;
             margin: 0 auto;
         }
@@ -115,29 +132,31 @@
     <!-- Mouse Particle Trail Overlay -->
     <canvas id="particle-canvas"></canvas>
 
-    <!-- Custom Notification Toast (Replaces alert()) -->
+    <!-- Custom Notification Toast -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
 
     <!-- Navigation Header -->
-    <header class="border-b border-cyan-500/30 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="showHub()">
-                <div class="w-10 h-10 rounded-lg neon-border flex items-center justify-center bg-cyan-950">
-                    <span class="text-2xl font-black neon-text">N</span>
+    <header class="border-b border-cyan-500/20 bg-slate-950/75 backdrop-blur-xl sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="showHub()">
+                <div class="w-10 h-10 rounded-xl border border-cyan-400/50 flex items-center justify-center bg-gradient-to-br from-cyan-500/20 to-blue-600/20 shadow-lg shadow-cyan-500/10 group-hover:border-cyan-300 transition">
+                    <span class="text-2xl font-black text-cyan-300">N</span>
                 </div>
                 <div>
-                    <h1 class="text-2xl font-black tracking-wider neon-text">NEON NEXUS</h1>
-                    <p class="text-xs text-cyan-400/70 tracking-widest uppercase">GitHub Pages Ready Arcade</p>
+                    <h1 class="text-2xl font-black tracking-wider neon-title">NEON NEXUS</h1>
+                    <p class="text-[11px] text-blue-300/70 tracking-[0.2em] uppercase">3D & Multiplayer Web Arcade</p>
                 </div>
             </div>
             
             <div class="flex items-center gap-4">
                 <button id="home-btn" onclick="showHub()" class="hidden neon-btn px-4 py-2 rounded-lg font-bold tracking-wider text-sm">
-                    ← BACK TO ARCADE
+                    ← ARCADE LOBBY
                 </button>
                 <div class="text-right hidden sm:block">
-                    <span class="text-xs text-cyan-400 block">SYSTEM STATUS</span>
-                    <span class="text-xs text-emerald-400 font-bold">● ONLINE // P2P READY</span>
+                    <span class="text-[10px] text-blue-300/60 tracking-widest block">NETWORK ENGINE</span>
+                    <span class="text-xs text-cyan-300 font-bold flex items-center gap-1.5 justify-end">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> P2P & BOTS ONLINE
+                    </span>
                 </div>
             </div>
         </div>
@@ -149,101 +168,101 @@
         <!-- HUB VIEW: Game Selection Grid -->
         <div id="hub-view" class="space-y-8">
             <div class="text-center max-w-2xl mx-auto space-y-2">
-                <h2 class="text-3xl md:text-4xl font-bold neon-text">SELECT YOUR SIMULATION</h2>
-                <p class="text-cyan-200/80 text-lg">7 Cybernetic mini-games built in pure HTML5 & JS. Ready for static hosting.</p>
+                <h2 class="text-3xl md:text-5xl font-black neon-title tracking-tight">CHOOSE YOUR ARENA</h2>
+                <p class="text-blue-200/75 text-lg">Featuring 3D Multiplayer Combat, 3D Drift Racing, and enhanced cyber classics.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 
                 <!-- Card 1: 3D Arena Shooter -->
-                <div class="game-card neon-border rounded-xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('fps3d')">
+                <div class="neon-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('fps3d')">
                     <div>
-                        <div class="flex justify-between items-start mb-3">
-                            <span class="text-3xl">🎯</span>
-                            <span class="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded border border-cyan-500/50">3D // BOTS & P2P</span>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl bg-cyan-500/10 p-2.5 rounded-xl border border-cyan-400/20">🎯</span>
+                            <span class="text-[11px] font-bold bg-blue-500/20 text-cyan-300 px-2.5 py-1 rounded-full border border-cyan-400/30">3D FPS • ONLINE & BOTS</span>
                         </div>
-                        <h3 class="text-xl font-bold text-white mb-1">CYBER ARENA 3D</h3>
-                        <p class="text-sm text-cyan-200/70 mb-4">Three.js 3D Shooter. Battle AI bots or connect directly with a friend via WebRTC P2P!</p>
+                        <h3 class="text-xl font-bold text-white mb-1.5">CYBER ARENA 3D</h3>
+                        <p class="text-sm text-blue-200/70 mb-5 leading-relaxed">Full 3D arena shooter with jump physics, cover, AI hunter bots that fire back, and PeerJS online PvP.</p>
                     </div>
-                    <button class="neon-btn w-full py-2 rounded-lg font-bold text-sm">LAUNCH 3D</button>
+                    <button class="neon-btn w-full py-2.5 rounded-xl font-bold text-sm tracking-wider">ENTER 3D ARENA</button>
                 </div>
 
-                <!-- Card 2: Zombie Shooter -->
-                <div class="game-card neon-border rounded-xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('zombie')">
+                <!-- Card 2: 3D Multiplayer Car Simulator -->
+                <div class="neon-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('car3d')">
                     <div>
-                        <div class="flex justify-between items-start mb-3">
-                            <span class="text-3xl">🧟</span>
-                            <span class="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded border border-cyan-500/50">ACTION</span>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl bg-cyan-500/10 p-2.5 rounded-xl border border-cyan-400/20">🏎️</span>
+                            <span class="text-[11px] font-bold bg-blue-500/20 text-cyan-300 px-2.5 py-1 rounded-full border border-cyan-400/30">3D CARS • ONLINE & BOTS</span>
                         </div>
-                        <h3 class="text-xl font-bold text-white mb-1">NEON ZOMBIE SURVIVAL</h3>
-                        <p class="text-sm text-cyan-200/70 mb-4">Top-down wave shooter. Move with WASD, aim & shoot with mouse before getting swarmed.</p>
+                        <h3 class="text-xl font-bold text-white mb-1.5">NEON HORIZON 3D</h3>
+                        <p class="text-sm text-blue-200/70 mb-5 leading-relaxed">3D open-world neon city & stunt ramps! Race AI traffic bots or connect online with friends in real-time.</p>
                     </div>
-                    <button class="neon-btn w-full py-2 rounded-lg font-bold text-sm">PLAY SURVIVAL</button>
+                    <button class="neon-btn w-full py-2.5 rounded-xl font-bold text-sm tracking-wider">DRIVE 3D</button>
                 </div>
 
-                <!-- Card 3: Car Simulator -->
-                <div class="game-card neon-border rounded-xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('car')">
+                <!-- Card 3: Zombie Shooter -->
+                <div class="neon-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('zombie')">
                     <div>
-                        <div class="flex justify-between items-start mb-3">
-                            <span class="text-3xl">🏎️</span>
-                            <span class="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded border border-cyan-500/50">PHYSICS</span>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl bg-cyan-500/10 p-2.5 rounded-xl border border-cyan-400/20">🧟</span>
+                            <span class="text-[11px] font-bold bg-blue-500/20 text-cyan-300 px-2.5 py-1 rounded-full border border-cyan-400/30">SURVIVAL</span>
                         </div>
-                        <h3 class="text-xl font-bold text-white mb-1">CYBER DRIFT SIM</h3>
-                        <p class="text-sm text-cyan-200/70 mb-4">2D drift physics car simulator. Master momentum, leave neon tire marks, and hit checkpoints.</p>
+                        <h3 class="text-xl font-bold text-white mb-1.5">ZOMBIE OUTBREAK</h3>
+                        <p class="text-sm text-blue-200/70 mb-5 leading-relaxed">Top-down tactical shooter with weapon upgrades, dash ability, and relentless cyber-zombie waves.</p>
                     </div>
-                    <button class="neon-btn w-full py-2 rounded-lg font-bold text-sm">DRIVE NOW</button>
+                    <button class="neon-btn w-full py-2.5 rounded-xl font-bold text-sm tracking-wider">PLAY SURVIVAL</button>
                 </div>
 
                 <!-- Card 4: Tetris -->
-                <div class="game-card neon-border rounded-xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('tetris')">
+                <div class="neon-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('tetris')">
                     <div>
-                        <div class="flex justify-between items-start mb-3">
-                            <span class="text-3xl">🧱</span>
-                            <span class="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded border border-cyan-500/50">CLASSIC</span>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl bg-cyan-500/10 p-2.5 rounded-xl border border-cyan-400/20">🧱</span>
+                            <span class="text-[11px] font-bold bg-blue-500/20 text-cyan-300 px-2.5 py-1 rounded-full border border-cyan-400/30">ARCADE</span>
                         </div>
-                        <h3 class="text-xl font-bold text-white mb-1">NEON TETRIS</h3>
-                        <p class="text-sm text-cyan-200/70 mb-4">Glowing cyber blocks. Clear lines, stack combos, and chase the high score.</p>
+                        <h3 class="text-xl font-bold text-white mb-1.5">NEON TETRIS</h3>
+                        <p class="text-sm text-blue-200/70 mb-5 leading-relaxed">Sleek sapphire & cyan blocks with ghost drop preview, combo multipliers, and smooth controls.</p>
                     </div>
-                    <button class="neon-btn w-full py-2 rounded-lg font-bold text-sm">PLAY TETRIS</button>
+                    <button class="neon-btn w-full py-2.5 rounded-xl font-bold text-sm tracking-wider">PLAY TETRIS</button>
                 </div>
 
                 <!-- Card 5: Chrome Dino -->
-                <div class="game-card neon-border rounded-xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('dino')">
+                <div class="neon-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('dino')">
                     <div>
-                        <div class="flex justify-between items-start mb-3">
-                            <span class="text-3xl">🦖</span>
-                            <span class="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded border border-cyan-500/50">RUNNER</span>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl bg-cyan-500/10 p-2.5 rounded-xl border border-cyan-400/20">🦖</span>
+                            <span class="text-[11px] font-bold bg-blue-500/20 text-cyan-300 px-2.5 py-1 rounded-full border border-cyan-400/30">RUNNER</span>
                         </div>
-                        <h3 class="text-xl font-bold text-white mb-1">CYBER DINO RUN</h3>
-                        <p class="text-sm text-cyan-200/70 mb-4">No internet? No problem. Jump over neon firewalls and dodge flying drones.</p>
+                        <h3 class="text-xl font-bold text-white mb-1.5">CYBER DINO RUN</h3>
+                        <p class="text-sm text-blue-200/70 mb-5 leading-relaxed">Dash across a synthwave horizon, leap over laser barriers, and duck beneath security drones.</p>
                     </div>
-                    <button class="neon-btn w-full py-2 rounded-lg font-bold text-sm">RUN DINO</button>
+                    <button class="neon-btn w-full py-2.5 rounded-xl font-bold text-sm tracking-wider">RUN DINO</button>
                 </div>
 
                 <!-- Card 6: CPS Test -->
-                <div class="game-card neon-border rounded-xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('cps')">
+                <div class="neon-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('cps')">
                     <div>
-                        <div class="flex justify-between items-start mb-3">
-                            <span class="text-3xl">⚡</span>
-                            <span class="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded border border-cyan-500/50">REFLEX</span>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl bg-cyan-500/10 p-2.5 rounded-xl border border-cyan-400/20">⚡</span>
+                            <span class="text-[11px] font-bold bg-blue-500/20 text-cyan-300 px-2.5 py-1 rounded-full border border-cyan-400/30">REFLEX</span>
                         </div>
-                        <h3 class="text-xl font-bold text-white mb-1">CPS OVERDRIVE</h3>
-                        <p class="text-sm text-cyan-200/70 mb-4">Test your Clicks Per Second. Select 1s, 5s, 10s, or 30s modes and shatter limits.</p>
+                        <h3 class="text-xl font-bold text-white mb-1.5">CPS OVERDRIVE</h3>
+                        <p class="text-sm text-blue-200/70 mb-5 leading-relaxed">Select 1s, 5s, 10s, or 30s modes with ripple shockwaves and rank ratings.</p>
                     </div>
-                    <button class="neon-btn w-full py-2 rounded-lg font-bold text-sm">TEST SPEED</button>
+                    <button class="neon-btn w-full py-2.5 rounded-xl font-bold text-sm tracking-wider">TEST SPEED</button>
                 </div>
 
                 <!-- Card 7: Multiplayer Guess the Number -->
-                <div class="game-card neon-border rounded-xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('guess')">
+                <div class="neon-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer" onclick="launchGame('guess')">
                     <div>
-                        <div class="flex justify-between items-start mb-3">
-                            <span class="text-3xl">🔢</span>
-                            <span class="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded border border-cyan-500/50">2-PLAYER / P2P</span>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl bg-cyan-500/10 p-2.5 rounded-xl border border-cyan-400/20">🔢</span>
+                            <span class="text-[11px] font-bold bg-blue-500/20 text-cyan-300 px-2.5 py-1 rounded-full border border-cyan-400/30">2-PLAYER / P2P</span>
                         </div>
-                        <h3 class="text-xl font-bold text-white mb-1">CIPHER GUESS</h3>
-                        <p class="text-sm text-cyan-200/70 mb-4">Player 1 sets a secret code, Player 2 cracks it! Supports Pass & Play or Online P2P.</p>
+                        <h3 class="text-xl font-bold text-white mb-1.5">CIPHER DUEL</h3>
+                        <p class="text-sm text-blue-200/70 mb-5 leading-relaxed">One player picks a secret number, the other cracks it. Supports Pass & Play or Online P2P.</p>
                     </div>
-                    <button class="neon-btn w-full py-2 rounded-lg font-bold text-sm">CRACK CODE</button>
+                    <button class="neon-btn w-full py-2.5 rounded-xl font-bold text-sm tracking-wider">CRACK CODE</button>
                 </div>
 
             </div>
@@ -251,19 +270,19 @@
 
         <!-- ACTIVE GAME STAGE -->
         <div id="game-stage" class="hidden">
-            <div class="neon-border bg-slate-950/90 rounded-2xl p-4 md:p-6">
-                <div class="flex flex-wrap justify-between items-center border-b border-cyan-500/30 pb-4 mb-6 gap-4">
+            <div class="neon-panel rounded-2xl p-4 md:p-6">
+                <div class="flex flex-wrap justify-between items-center border-b border-cyan-500/20 pb-4 mb-6 gap-4">
                     <div>
-                        <h2 id="active-game-title" class="text-2xl font-bold neon-text">GAME TITLE</h2>
-                        <p id="active-game-desc" class="text-sm text-cyan-300/80">Controls & instructions</p>
+                        <h2 id="active-game-title" class="text-2xl font-black neon-title">GAME TITLE</h2>
+                        <p id="active-game-desc" class="text-sm text-blue-200/75">Controls & instructions</p>
                     </div>
-                    <div id="game-hud" class="flex gap-4 items-center font-bold text-lg">
+                    <div id="game-hud" class="flex gap-5 items-center font-bold text-lg">
                         <!-- Dynamic HUD injected here -->
                     </div>
                 </div>
 
                 <!-- Dynamic Game Container -->
-                <div id="game-container" class="w-full flex flex-col items-center justify-center min-h-[450px]">
+                <div id="game-container" class="w-full flex flex-col items-center justify-center min-h-[480px]">
                     <!-- Game content renders here -->
                 </div>
             </div>
@@ -272,13 +291,13 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-cyan-500/20 py-4 text-center text-xs text-cyan-500/60">
-        NEON NEXUS ARCADE // Single-File Architecture // Optimized for GitHub Pages
+    <footer class="border-t border-cyan-500/15 py-4 text-center text-xs text-blue-300/50">
+        NEON NEXUS // Three.js 3D Engine + WebRTC PeerJS // GitHub Pages Ready
     </footer>
 
     <script>
         /* ==========================================================================
-           1. GLOBAL UTILITIES & MOUSE PARTICLE TRAIL
+           1. GLOBAL UTILITIES & REFINED MOUSE PARTICLE TRAIL
            ========================================================================== */
         const pCanvas = document.getElementById('particle-canvas');
         const pCtx = pCanvas.getContext('2d');
@@ -291,16 +310,17 @@
         window.addEventListener('resize', resizeParticleCanvas);
         resizeParticleCanvas();
 
+        const TRAIL_COLORS = ['#00e5ff', '#2979ff', '#7c4dff', '#80d8ff'];
         window.addEventListener('mousemove', (e) => {
-            for (let i = 0; i < 3; i++) {
+            for (let i = 0; i < 2; i++) {
                 particles.push({
-                    x: e.clientX,
-                    y: e.clientY,
-                    vx: (Math.random() - 0.5) * 2.5,
-                    vy: (Math.random() - 0.5) * 2.5,
-                    size: Math.random() * 4 + 1,
-                    alpha: 1,
-                    color: Math.random() > 0.3 ? '#00f3ff' : '#ffffff'
+                    x: e.clientX + (Math.random() - 0.5) * 4,
+                    y: e.clientY + (Math.random() - 0.5) * 4,
+                    vx: (Math.random() - 0.5) * 1.6,
+                    vy: (Math.random() - 0.5) * 1.6 - 0.3,
+                    size: Math.random() * 3 + 1.2,
+                    alpha: 0.85,
+                    color: TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)]
                 });
             }
         });
@@ -311,8 +331,8 @@
                 let p = particles[i];
                 p.x += p.vx;
                 p.y += p.vy;
-                p.alpha -= 0.025;
-                p.size *= 0.96;
+                p.alpha -= 0.022;
+                p.size *= 0.965;
 
                 if (p.alpha <= 0) {
                     particles.splice(i, 1);
@@ -320,8 +340,8 @@
                     pCtx.save();
                     pCtx.globalAlpha = p.alpha;
                     pCtx.fillStyle = p.color;
-                    pCtx.shadowBlur = 10;
-                    pCtx.shadowColor = '#00f3ff';
+                    pCtx.shadowBlur = 8;
+                    pCtx.shadowColor = p.color;
                     pCtx.beginPath();
                     pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
                     pCtx.fill();
@@ -332,20 +352,29 @@
         }
         animateParticles();
 
-        // Custom Toast Notification (No alert() allowed)
-        function showToast(msg, type = 'info') {
+        function showToast(msg) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            toast.className = `neon-border bg-slate-900/95 text-cyan-300 px-4 py-3 rounded-lg shadow-lg text-sm font-bold flex items-center gap-2 transition-all duration-300`;
-            toast.innerHTML = `<span class="text-cyan-400">⚡</span> <span>${msg}</span>`;
+            toast.className = `neon-panel text-cyan-200 px-4 py-3 rounded-xl shadow-xl text-sm font-bold flex items-center gap-2.5 transition-all duration-300 border border-cyan-400/50`;
+            toast.innerHTML = `<span class="text-cyan-400">◈</span> <span>${msg}</span>`;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3200);
         }
 
-        // Navigation & Cleanup Management
+        function copyText(text) {
+            const temp = document.createElement('input');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast("Peer ID copied to clipboard!");
+        }
+
         let currentCleanup = null;
 
         function showHub() {
@@ -377,152 +406,1000 @@
             hud.innerHTML = '';
 
             switch (gameId) {
-                case 'cps': initCPS(container, hud, title, desc); break;
+                case 'fps3d': initFPS3D(container, hud, title, desc); break;
+                case 'car3d': initCar3D(container, hud, title, desc); break;
+                case 'zombie': initZombie(container, hud, title, desc); break;
                 case 'tetris': initTetris(container, hud, title, desc); break;
                 case 'dino': initDino(container, hud, title, desc); break;
-                case 'zombie': initZombie(container, hud, title, desc); break;
-                case 'car': initCar(container, hud, title, desc); break;
-                case 'fps3d': initFPS3D(container, hud, title, desc); break;
+                case 'cps': initCPS(container, hud, title, desc); break;
                 case 'guess': initGuessNumber(container, hud, title, desc); break;
             }
         }
 
         /* ==========================================================================
-           2. GAME 1: CPS TEST (Selectable Duration)
+           2. GAME 1: CYBER ARENA 3D (Upgraded Three.js FPS + Shooting Bots + P2P)
            ========================================================================== */
-        function initCPS(container, hud, title, desc) {
-            title.textContent = "CPS OVERDRIVE";
-            desc.textContent = "Select your time limit, then click the pad as fast as humanly possible!";
+        function initFPS3D(container, hud, title, desc) {
+            title.textContent = "CYBER ARENA 3D // TACTICAL FPS";
+            desc.textContent = "Click Arena to Lock Aim | WASD Move • SPACE Jump • SHIFT Sprint • Left Click Fire";
             
-            let duration = 5;
-            let clicks = 0;
-            let timeLeft = duration;
-            let isRunning = false;
-            let isFinished = false;
-            let timerInterval = null;
-
-            container.innerHTML = `
-                <div class="w-full max-w-xl space-y-6 text-center">
-                    <div class="flex justify-center gap-3 flex-wrap" id="cps-durations">
-                        <button class="neon-btn px-4 py-2 rounded font-bold active-dur bg-cyan-500 text-slate-950" data-sec="1">1 SEC</button>
-                        <button class="neon-btn px-4 py-2 rounded font-bold" data-sec="5">5 SEC</button>
-                        <button class="neon-btn px-4 py-2 rounded font-bold" data-sec="10">10 SEC</button>
-                        <button class="neon-btn px-4 py-2 rounded font-bold" data-sec="30">30 SEC</button>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-4 neon-border rounded-xl p-4 bg-slate-900/60">
-                        <div>
-                            <div class="text-xs text-cyan-400">TIMER</div>
-                            <div id="cps-timer" class="text-3xl font-black text-white">5.0s</div>
-                        </div>
-                        <div>
-                            <div class="text-xs text-cyan-400">CLICKS</div>
-                            <div id="cps-clicks" class="text-3xl font-black text-white">0</div>
-                        </div>
-                        <div>
-                            <div class="text-xs text-cyan-400">CPS SCORE</div>
-                            <div id="cps-score" class="text-3xl font-black neon-text">0.0</div>
-                        </div>
-                    </div>
-
-                    <div id="cps-pad" class="w-full h-64 rounded-2xl neon-border bg-cyan-950/40 hover:bg-cyan-900/40 flex flex-col items-center justify-center cursor-pointer transition-transform active:scale-95 select-none">
-                        <span class="text-3xl font-black neon-text tracking-wider" id="cps-pad-text">CLICK HERE TO START</span>
-                        <span class="text-sm text-cyan-300/70 mt-2" id="cps-pad-sub">Timer starts on your first click</span>
-                    </div>
-
-                    <button id="cps-reset" class="neon-btn px-6 py-2 rounded-lg font-bold hidden">RESET TEST</button>
+            hud.innerHTML = `
+                <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1 rounded-lg border border-cyan-500/30">
+                    <span class="text-xs text-blue-300">SHIELD</span>
+                    <span id="fps-hp" class="text-cyan-300 font-black">100</span>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1 rounded-lg border border-cyan-500/30">
+                    <span class="text-xs text-blue-300">ELIMS</span>
+                    <span id="fps-score" class="text-white font-black">0</span>
                 </div>
             `;
 
-            const pad = document.getElementById('cps-pad');
-            const padText = document.getElementById('cps-pad-text');
-            const padSub = document.getElementById('cps-pad-sub');
-            const timerEl = document.getElementById('cps-timer');
-            const clicksEl = document.getElementById('cps-clicks');
-            const scoreEl = document.getElementById('cps-score');
-            const resetBtn = document.getElementById('cps-reset');
-            const durBtns = document.querySelectorAll('#cps-durations button');
+            container.innerHTML = `
+                <div class="w-full flex flex-col items-center gap-4">
+                    <!-- P2P Multiplayer Bar -->
+                    <div class="w-full max-w-5xl neon-panel bg-slate-900/80 p-3 rounded-xl flex flex-wrap justify-between items-center gap-3 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="text-cyan-400 font-bold">YOUR ARENA ID:</span>
+                            <code id="my-peer-id" class="bg-slate-950 px-2.5 py-1 rounded border border-cyan-500/30 text-cyan-200 font-mono">Connecting...</code>
+                            <button id="copy-fps-id" class="neon-btn px-2 py-1 rounded text-[11px] font-bold">COPY</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input id="join-peer-input" type="text" placeholder="Paste Friend's ID" class="bg-slate-950 border border-cyan-500/40 rounded-lg px-3 py-1 text-white outline-none focus:border-cyan-400">
+                            <button id="join-peer-btn" class="neon-btn px-3 py-1 rounded-lg font-bold">JOIN MATCH</button>
+                        </div>
+                        <div id="p2p-status" class="text-cyan-300 font-bold">● BOTS ACTIVE (PVP READY)</div>
+                    </div>
 
-            function resetState() {
-                clearInterval(timerInterval);
-                clicks = 0;
-                timeLeft = duration;
-                isRunning = false;
-                isFinished = false;
-                timerEl.textContent = duration.toFixed(1) + 's';
-                clicksEl.textContent = '0';
-                scoreEl.textContent = '0.0';
-                padText.textContent = 'CLICK HERE TO START';
-                padSub.textContent = `Mode: ${duration} Seconds`;
-                resetBtn.classList.add('hidden');
+                    <div id="three-wrapper" class="relative w-full max-w-5xl h-[520px] rounded-2xl overflow-hidden border border-cyan-400/50 shadow-2xl shadow-cyan-500/10 cursor-crosshair">
+                        <!-- Sleek Cyber Reticle -->
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center">
+                            <div class="w-6 h-6 rounded-full border border-cyan-400/70 flex items-center justify-center">
+                                <div class="w-1 h-1 bg-cyan-300 rounded-full"></div>
+                            </div>
+                        </div>
+                        <!-- Damage Vignette -->
+                        <div id="damage-flash" class="absolute inset-0 pointer-events-none bg-rose-600/0 transition-colors duration-150"></div>
+                        <!-- Lock Overlay -->
+                        <div id="lock-hint" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center text-center p-4">
+                            <div class="space-y-3">
+                                <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold tracking-widest">COMBAT SIMULATION READY</div>
+                                <p class="text-3xl font-black neon-title">CLICK TO DEPLOY</p>
+                                <p class="text-sm text-blue-200/80">WASD Move • SPACE Jump • SHIFT Sprint • Mouse Aim & Fire</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const wrapper = document.getElementById('three-wrapper');
+            const lockHint = document.getElementById('lock-hint');
+            const hpEl = document.getElementById('fps-hp');
+            const scoreEl = document.getElementById('fps-score');
+            const dmgFlash = document.getElementById('damage-flash');
+
+            // Scene & Atmosphere
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x040814);
+            scene.fog = new THREE.FogExp2(0x040814, 0.018);
+
+            const camera = new THREE.PerspectiveCamera(75, wrapper.clientWidth / wrapper.clientHeight, 0.1, 1000);
+            camera.position.set(0, 2, 18);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+            wrapper.appendChild(renderer.domElement);
+
+            // Arena Floor & Neon Grid
+            const floorGeo = new THREE.PlaneGeometry(100, 100);
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0x060d1f, roughness: 0.4, metalness: 0.6 });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            scene.add(floor);
+
+            const gridHelper = new THREE.GridHelper(100, 50, 0x00e5ff, 0x0f294a);
+            gridHelper.position.y = 0.02;
+            scene.add(gridHelper);
+
+            // Glowing Arena Boundary Walls
+            const wallMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.18, side: THREE.DoubleSide });
+            const wallPositions = [
+                [0, 3, -50, 0], [0, 3, 50, 0],
+                [-50, 3, 0, Math.PI / 2], [50, 3, 0, Math.PI / 2]
+            ];
+            wallPositions.forEach(([wx, wy, wz, rotY]) => {
+                const wMesh = new THREE.Mesh(new THREE.PlaneGeometry(100, 6), wallMat);
+                wMesh.position.set(wx, wy, wz);
+                wMesh.rotation.y = rotY;
+                scene.add(wMesh);
+            });
+
+            // Lighting
+            scene.add(new THREE.AmbientLight(0x88ccff, 0.55));
+            const dirLight = new THREE.DirectionalLight(0x00e5ff, 0.9);
+            dirLight.position.set(20, 40, 20);
+            scene.add(dirLight);
+
+            // Tactical Pillars with Neon Trim
+            const obstacles = [];
+            const pillarConfigs = [
+                [-14, -14, 3, 6, 3], [14, -14, 3, 6, 3],
+                [-14, 14, 3, 6, 3], [14, 14, 3, 6, 3],
+                [0, -24, 8, 4, 2], [0, 24, 8, 4, 2],
+                [-26, 0, 2, 5, 8], [26, 0, 2, 5, 8]
+            ];
+            pillarConfigs.forEach(([px, pz, w, h, d]) => {
+                const geo = new THREE.BoxGeometry(w, h, d);
+                const mat = new THREE.MeshStandardMaterial({ color: 0x0a162e, roughness: 0.3, metalness: 0.8 });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(px, h / 2, pz);
+                
+                // Wireframe edge glow
+                const edges = new THREE.EdgesGeometry(geo);
+                const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x00e5ff }));
+                mesh.add(line);
+                
+                scene.add(mesh);
+                obstacles.push({ x: px, z: pz, hw: w / 2 + 0.6, hd: d / 2 + 0.6 });
+            });
+
+            // Detailed Cyber Pulse Rifle Viewmodel
+            const gunGroup = new THREE.Group();
+            const bodyMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(0.12, 0.14, 0.65),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.2 })
+            );
+            const barrelGlow = new THREE.Mesh(
+                new THREE.BoxGeometry(0.04, 0.04, 0.68),
+                new THREE.MeshBasicMaterial({ color: 0x00e5ff })
+            );
+            barrelGlow.position.set(0, 0.05, -0.02);
+            gunGroup.add(bodyMesh, barrelGlow);
+            gunGroup.position.set(0.32, -0.26, -0.55);
+            camera.add(gunGroup);
+            scene.add(camera);
+
+            // Bots (Humanoid Cyber-Droids that patrol and shoot back!)
+            let bots = [];
+            let lasers = [];
+            let enemyLasers = [];
+            let particles3D = [];
+            let score = 0;
+            let hp = 100;
+            let recoil = 0;
+
+            function createBotMesh(colorHex) {
+                const group = new THREE.Group();
+                const torso = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.1, 1.4, 0.7),
+                    new THREE.MeshStandardMaterial({ color: 0x111827, emissive: colorHex, emissiveIntensity: 0.35 })
+                );
+                torso.position.y = 1.3;
+                const head = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.65, 0.65, 0.65),
+                    new THREE.MeshBasicMaterial({ color: colorHex })
+                );
+                head.position.y = 2.4;
+                group.add(torso, head);
+                return group;
             }
 
-            // Set initial 5s active visually
-            durBtns.forEach(b => {
-                b.classList.remove('bg-cyan-400', 'text-slate-950');
-                if (parseInt(b.dataset.sec) === 5) b.classList.add('bg-cyan-400', 'text-slate-950');
-                b.addEventListener('click', () => {
-                    durBtns.forEach(btn => btn.classList.remove('bg-cyan-400', 'text-slate-950'));
-                    b.classList.add('bg-cyan-400', 'text-slate-950');
-                    duration = parseInt(b.dataset.sec);
-                    resetState();
-                });
-            });
+            function spawnBot() {
+                const mesh = createBotMesh(0xff2a6d);
+                mesh.position.set((Math.random() - 0.5) * 80, 0, (Math.random() - 0.5) * 80);
+                scene.add(mesh);
+                bots.push({ mesh, hp: 3, shootTimer: Math.random() * 100, strafeDir: Math.random() > 0.5 ? 1 : -1 });
+            }
+            for (let i = 0; i < 6; i++) spawnBot();
 
-            pad.addEventListener('mousedown', () => {
-                if (isFinished) return;
-                if (!isRunning) {
-                    isRunning = true;
-                    const startTime = performance.now();
-                    padText.textContent = 'KEEP CLICKING!';
-                    padSub.textContent = 'MAXIMUM OVERDRIVE';
-
-                    timerInterval = setInterval(() => {
-                        const elapsed = (performance.now() - startTime) / 1000;
-                        timeLeft = Math.max(0, duration - elapsed);
-                        timerEl.textContent = timeLeft.toFixed(1) + 's';
-                        
-                        if (elapsed > 0) {
-                            scoreEl.textContent = (clicks / Math.min(elapsed, duration)).toFixed(1);
-                        }
-
-                        if (timeLeft <= 0) {
-                            clearInterval(timerInterval);
-                            isRunning = false;
-                            isFinished = true;
-                            const finalCPS = (clicks / duration).toFixed(2);
-                            scoreEl.textContent = finalCPS;
-                            padText.textContent = `FINAL SPEED: ${finalCPS} CPS`;
-                            padSub.textContent = `Total Clicks: ${clicks} in ${duration}s`;
-                            resetBtn.classList.remove('hidden');
-                            showToast(`Test Complete! You scored ${finalCPS} CPS!`);
-                        }
-                    }, 50);
+            function spawnExplosion(pos, colorHex) {
+                for (let i = 0; i < 12; i++) {
+                    const m = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.18, 0.18, 0.18),
+                        new THREE.MeshBasicMaterial({ color: colorHex })
+                    );
+                    m.position.copy(pos);
+                    scene.add(m);
+                    particles3D.push({
+                        mesh: m,
+                        vel: new THREE.Vector3((Math.random()-0.5)*0.4, Math.random()*0.35, (Math.random()-0.5)*0.4),
+                        life: 25
+                    });
                 }
-                clicks++;
-                clicksEl.textContent = clicks;
+            }
+
+            // PeerJS Online Multiplayer
+            let peer = null, conn = null, remotePlayerMesh = null;
+            try {
+                peer = new Peer();
+                peer.on('open', (id) => {
+                    const idEl = document.getElementById('my-peer-id');
+                    if (idEl) idEl.textContent = id;
+                    document.getElementById('copy-fps-id').onclick = () => copyText(id);
+                });
+                peer.on('connection', (connection) => {
+                    conn = connection;
+                    setupP2P();
+                });
+            } catch (e) {}
+
+            document.getElementById('join-peer-btn').onclick = () => {
+                const targetId = document.getElementById('join-peer-input').value.trim();
+                if (targetId && peer) {
+                    conn = peer.connect(targetId);
+                    setupP2P();
+                }
+            };
+
+            function setupP2P() {
+                document.getElementById('p2p-status').textContent = "● ONLINE PVP LINKED!";
+                showToast("Opponent joined the 3D Arena!");
+                remotePlayerMesh = createBotMesh(0x00e5ff);
+                scene.add(remotePlayerMesh);
+
+                conn.on('data', (data) => {
+                    if (data.type === 'sync' && remotePlayerMesh) {
+                        remotePlayerMesh.position.set(data.x, data.y - 2, data.z);
+                        remotePlayerMesh.rotation.y = data.yaw;
+                    } else if (data.type === 'hit') {
+                        takeDamage(25, "Hit by Online Opponent!");
+                    }
+                });
+            }
+
+            function takeDamage(amount, reason) {
+                hp = Math.max(0, hp - amount);
+                hpEl.textContent = hp;
+                dmgFlash.style.backgroundColor = 'rgba(225, 29, 72, 0.35)';
+                setTimeout(() => dmgFlash.style.backgroundColor = 'rgba(225, 29, 72, 0)', 150);
+
+                if (hp <= 0) {
+                    showToast(reason || "Eliminated! Respawning...");
+                    hp = 100;
+                    hpEl.textContent = 100;
+                    camera.position.set((Math.random() - 0.5) * 40, 2, (Math.random() - 0.5) * 40);
+                }
+            }
+
+            // Player Physics & Input
+            let yaw = 0, pitch = 0, vy = 0, isGrounded = true;
+            let keys = {};
+            const onKeyDown = (e) => {
+                keys[e.code] = true;
+                if (e.code === 'Space' && isGrounded && document.pointerLockElement === renderer.domElement) {
+                    vy = 0.28;
+                    isGrounded = false;
+                }
+            };
+            const onKeyUp = (e) => keys[e.code] = false;
+            document.addEventListener('keydown', onKeyDown);
+            document.addEventListener('keyup', onKeyUp);
+
+            wrapper.addEventListener('click', () => {
+                if (document.pointerLockElement !== renderer.domElement) {
+                    renderer.domElement.requestPointerLock();
+                } else {
+                    firePlasma();
+                }
             });
 
-            resetBtn.addEventListener('click', resetState);
-            currentCleanup = () => clearInterval(timerInterval);
+            const onLockChange = () => {
+                lockHint.classList.toggle('hidden', document.pointerLockElement === renderer.domElement);
+            };
+            document.addEventListener('pointerlockchange', onLockChange);
+
+            const onMouseMove = (e) => {
+                if (document.pointerLockElement === renderer.domElement) {
+                    yaw -= e.movementX * 0.0022;
+                    pitch -= e.movementY * 0.0022;
+                    pitch = Math.max(-Math.PI / 2.3, Math.min(Math.PI / 2.3, pitch));
+                }
+            };
+            document.addEventListener('mousemove', onMouseMove);
+
+            function firePlasma() {
+                recoil = 0.12;
+                const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+                const bolt = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.14, 8, 8),
+                    new THREE.MeshBasicMaterial({ color: 0x00e5ff })
+                );
+                bolt.position.copy(camera.position).addScaledVector(dir, 1.1);
+                scene.add(bolt);
+                lasers.push({ mesh: bolt, dir, life: 70 });
+            }
+
+            let animId, frame = 0;
+            function animate() {
+                animId = requestAnimationFrame(animate);
+                frame++;
+
+                camera.rotation.order = 'YXZ';
+                camera.rotation.y = yaw;
+                camera.rotation.x = pitch;
+
+                // Gun recoil recovery & sway
+                recoil *= 0.85;
+                gunGroup.position.z = -0.55 + recoil;
+
+                // Movement & Sprint
+                const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+                const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+                const moveSpeed = keys['ShiftLeft'] ? 0.34 : 0.22;
+
+                let nextX = camera.position.x;
+                let nextZ = camera.position.z;
+
+                if (keys['KeyW']) { nextX += forward.x * moveSpeed; nextZ += forward.z * moveSpeed; }
+                if (keys['KeyS']) { nextX -= forward.x * moveSpeed; nextZ -= forward.z * moveSpeed; }
+                if (keys['KeyA']) { nextX -= right.x * moveSpeed; nextZ -= right.z * moveSpeed; }
+                if (keys['KeyD']) { nextX += right.x * moveSpeed; nextZ += right.z * moveSpeed; }
+
+                // Pillar Collision
+                let blockedX = false, blockedZ = false;
+                for (let obs of obstacles) {
+                    if (Math.abs(nextX - obs.x) < obs.hw && Math.abs(camera.position.z - obs.z) < obs.hd) blockedX = true;
+                    if (Math.abs(camera.position.x - obs.x) < obs.hw && Math.abs(nextZ - obs.z) < obs.hd) blockedZ = true;
+                }
+                if (!blockedX) camera.position.x = Math.max(-48, Math.min(48, nextX));
+                if (!blockedZ) camera.position.z = Math.max(-48, Math.min(48, nextZ));
+
+                // Gravity & Jump
+                vy -= 0.015;
+                camera.position.y += vy;
+                if (camera.position.y <= 2) {
+                    camera.position.y = 2;
+                    vy = 0;
+                    isGrounded = true;
+                }
+
+                // P2P Sync
+                if (conn && conn.open && frame % 2 === 0) {
+                    conn.send({ type: 'sync', x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw });
+                }
+
+                // Update Player Lasers
+                for (let i = lasers.length - 1; i >= 0; i--) {
+                    let l = lasers[i];
+                    l.mesh.position.addScaledVector(l.dir, 1.8);
+                    l.life--;
+
+                    // Bot Hit Check
+                    for (let j = bots.length - 1; j >= 0; j--) {
+                        const botPos = bots[j].mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+                        if (l.mesh.position.distanceTo(botPos) < 1.3) {
+                            bots[j].hp--;
+                            l.life = 0;
+                            spawnExplosion(l.mesh.position, 0x00e5ff);
+                            if (bots[j].hp <= 0) {
+                                spawnExplosion(botPos, 0xff2a6d);
+                                scene.remove(bots[j].mesh);
+                                bots.splice(j, 1);
+                                score++;
+                                scoreEl.textContent = score;
+                                spawnBot();
+                            }
+                            break;
+                        }
+                    }
+
+                    // Online Player Hit Check
+                    if (remotePlayerMesh) {
+                        const rPos = remotePlayerMesh.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+                        if (l.mesh.position.distanceTo(rPos) < 1.3) {
+                            l.life = 0;
+                            spawnExplosion(l.mesh.position, 0x00e5ff);
+                            if (conn && conn.open) conn.send({ type: 'hit' });
+                            score++;
+                            scoreEl.textContent = score;
+                        }
+                    }
+
+                    if (l.life <= 0) {
+                        scene.remove(l.mesh);
+                        lasers.splice(i, 1);
+                    }
+                }
+
+                // Update Bots (AI Movement + Firing back!)
+                bots.forEach(b => {
+                    const toPlayer = new THREE.Vector3().subVectors(camera.position, b.mesh.position);
+                    toPlayer.y = 0;
+                    const dist = toPlayer.length();
+                    b.mesh.lookAt(camera.position.x, 0, camera.position.z);
+
+                    if (dist > 10) {
+                        toPlayer.normalize();
+                        b.mesh.position.addScaledVector(toPlayer, 0.075);
+                    } else {
+                        // Strafe tactically
+                        const strafe = new THREE.Vector3(-toPlayer.z, 0, toPlayer.x).normalize();
+                        b.mesh.position.addScaledVector(strafe, 0.05 * b.strafeDir);
+                    }
+
+                    b.shootTimer++;
+                    if (b.shootTimer > 110 && dist < 38) {
+                        b.shootTimer = 0;
+                        const aimDir = new THREE.Vector3().subVectors(camera.position, b.mesh.position.clone().add(new THREE.Vector3(0, 1.6, 0))).normalize();
+                        const eBolt = new THREE.Mesh(
+                            new THREE.SphereGeometry(0.16, 6, 6),
+                            new THREE.MeshBasicMaterial({ color: 0xff2a6d })
+                        );
+                        eBolt.position.copy(b.mesh.position).add(new THREE.Vector3(0, 1.6, 0));
+                        scene.add(eBolt);
+                        enemyLasers.push({ mesh: eBolt, dir: aimDir, life: 90 });
+                    }
+                });
+
+                // Update Enemy Lasers
+                for (let i = enemyLasers.length - 1; i >= 0; i--) {
+                    let el = enemyLasers[i];
+                    el.mesh.position.addScaledVector(el.dir, 0.75);
+                    el.life--;
+                    if (el.mesh.position.distanceTo(camera.position) < 1.1) {
+                        el.life = 0;
+                        takeDamage(10);
+                    }
+                    if (el.life <= 0) {
+                        scene.remove(el.mesh);
+                        enemyLasers.splice(i, 1);
+                    }
+                }
+
+                // Update 3D Particles
+                for (let i = particles3D.length - 1; i >= 0; i--) {
+                    let p = particles3D[i];
+                    p.mesh.position.add(p.vel);
+                    p.vel.y -= 0.015;
+                    p.life--;
+                    p.mesh.scale.setScalar(p.life / 25);
+                    if (p.life <= 0) {
+                        scene.remove(p.mesh);
+                        particles3D.splice(i, 1);
+                    }
+                }
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            currentCleanup = () => {
+                cancelAnimationFrame(animId);
+                document.removeEventListener('keydown', onKeyDown);
+                document.removeEventListener('keyup', onKeyUp);
+                document.removeEventListener('pointerlockchange', onLockChange);
+                document.removeEventListener('mousemove', onMouseMove);
+                if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
+                if (peer) peer.destroy();
+                renderer.dispose();
+            };
         }
 
         /* ==========================================================================
-           3. GAME 2: NEON TETRIS
+           3. GAME 2: NEON HORIZON 3D (3D Car Simulator + AI Cars + Online P2P!)
+           ========================================================================== */
+        function initCar3D(container, hud, title, desc) {
+            title.textContent = "NEON HORIZON 3D // MULTIPLAYER CAR SIM";
+            desc.textContent = "WASD / Arrows to Drive • SPACE to Handbrake Drift • Hit Ramps & Collect Energy Orbs!";
+            
+            hud.innerHTML = `
+                <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1 rounded-lg border border-cyan-500/30">
+                    <span class="text-xs text-blue-300">SPEED</span>
+                    <span id="car3d-speed" class="text-cyan-300 font-black">0</span>
+                    <span class="text-xs text-blue-400">KM/H</span>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1 rounded-lg border border-cyan-500/30">
+                    <span class="text-xs text-blue-300">ORBS</span>
+                    <span id="car3d-score" class="text-white font-black">0</span>
+                </div>
+            `;
+
+            container.innerHTML = `
+                <div class="w-full flex flex-col items-center gap-4">
+                    <!-- Online P2P Multiplayer Bar -->
+                    <div class="w-full max-w-5xl neon-panel bg-slate-900/80 p-3 rounded-xl flex flex-wrap justify-between items-center gap-3 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="text-cyan-400 font-bold">DRIVER ID:</span>
+                            <code id="car-peer-id" class="bg-slate-950 px-2.5 py-1 rounded border border-cyan-500/30 text-cyan-200 font-mono">Connecting...</code>
+                            <button id="copy-car-id" class="neon-btn px-2 py-1 rounded text-[11px] font-bold">COPY</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input id="car-join-input" type="text" placeholder="Friend's Driver ID" class="bg-slate-950 border border-cyan-500/40 rounded-lg px-3 py-1 text-white outline-none focus:border-cyan-400">
+                            <button id="car-join-btn" class="neon-btn px-3 py-1 rounded-lg font-bold">JOIN SESSION</button>
+                        </div>
+                        <div id="car-p2p-status" class="text-cyan-300 font-bold">● AI TRAFFIC + ONLINE READY</div>
+                    </div>
+
+                    <div id="car3d-wrapper" class="relative w-full max-w-5xl h-[520px] rounded-2xl overflow-hidden border border-cyan-400/50 shadow-2xl shadow-cyan-500/10">
+                        <div class="absolute bottom-3 left-3 bg-slate-950/75 backdrop-blur-md px-3 py-1.5 rounded-lg border border-cyan-500/30 text-xs text-cyan-200 pointer-events-none">
+                            WASD / Arrows: Drive • SPACE: Drift • R: Reset Car
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const wrapper = document.getElementById('car3d-wrapper');
+            const speedEl = document.getElementById('car3d-speed');
+            const scoreEl = document.getElementById('car3d-score');
+
+            // Three.js Setup
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x030712);
+            scene.fog = new THREE.FogExp2(0x030712, 0.0085);
+
+            const camera = new THREE.PerspectiveCamera(65, wrapper.clientWidth / wrapper.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+            wrapper.appendChild(renderer.domElement);
+
+            // Neon Highway / Open City Floor
+            const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(300, 300),
+                new THREE.MeshStandardMaterial({ color: 0x050b1a, roughness: 0.3, metalness: 0.7 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            scene.add(floor);
+
+            const grid = new THREE.GridHelper(300, 75, 0x00e5ff, 0x0d2142);
+            grid.position.y = 0.02;
+            scene.add(grid);
+
+            // Lights
+            scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+            const sunLight = new THREE.DirectionalLight(0x00e5ff, 1.0);
+            sunLight.position.set(30, 60, 30);
+            scene.add(sunLight);
+
+            // Neon Skyscrapers & Stunt Ramps
+            const buildings = [];
+            for (let i = 0; i < 28; i++) {
+                const bx = (Math.random() - 0.5) * 240;
+                const bz = (Math.random() - 0.5) * 240;
+                if (Math.abs(bx) < 25 && Math.abs(bz) < 25) continue; // Keep spawn clear
+                const bh = 10 + Math.random() * 28;
+                const bGeo = new THREE.BoxGeometry(8, bh, 8);
+                const bMat = new THREE.MeshStandardMaterial({ color: 0x081226, metalness: 0.8, roughness: 0.2 });
+                const bMesh = new THREE.Mesh(bGeo, bMat);
+                bMesh.position.set(bx, bh / 2, bz);
+                
+                const edges = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(bGeo),
+                    new THREE.LineBasicMaterial({ color: i % 2 === 0 ? 0x00e5ff : 0x2979ff })
+                );
+                bMesh.add(edges);
+                scene.add(bMesh);
+                buildings.push({ x: bx, z: bz, r: 5.2 });
+            }
+
+            // Build Detailed 3D Cyber Supercar Mesh
+            function createCarMesh(neonColor) {
+                const carGroup = new THREE.Group();
+
+                // Lower Chassis
+                const chassis = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.1, 0.65, 4.4),
+                    new THREE.MeshStandardMaterial({ color: 0x091326, metalness: 0.85, roughness: 0.2 })
+                );
+                chassis.position.y = 0.65;
+                carGroup.add(chassis);
+
+                // Neon Chassis Trim
+                const trim = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(new THREE.BoxGeometry(2.12, 0.66, 4.42)),
+                    new THREE.LineBasicMaterial({ color: neonColor })
+                );
+                trim.position.y = 0.65;
+                carGroup.add(trim);
+
+                // Cabin Canopy
+                const cabin = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.6, 0.55, 2.1),
+                    new THREE.MeshStandardMaterial({ color: 0x020617, metalness: 0.9, roughness: 0.1 })
+                );
+                cabin.position.set(0, 1.2, -0.2);
+                carGroup.add(cabin);
+
+                // Rear Spoiler
+                const wing = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.1, 0.1, 0.45),
+                    new THREE.MeshBasicMaterial({ color: neonColor })
+                );
+                wing.position.set(0, 1.25, 1.95);
+                carGroup.add(wing);
+
+                // Headlights & Taillights
+                const headL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.15, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+                headL.position.set(-0.65, 0.65, -2.21);
+                const headR = headL.clone();
+                headR.position.x = 0.65;
+
+                const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.14, 0.1), new THREE.MeshBasicMaterial({ color: 0xff1744 }));
+                tailBar.position.set(0, 0.72, 2.21);
+                carGroup.add(headL, headR, tailBar);
+
+                // 4 Glowing Wheels
+                const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.35, 16);
+                wheelGeo.rotateZ(Math.PI / 2);
+                const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
+                const wheelOffsets = [[-1.1, 0.42, -1.35], [1.1, 0.42, -1.35], [-1.1, 0.42, 1.35], [1.1, 0.42, 1.35]];
+                wheelOffsets.forEach(([wx, wy, wz]) => {
+                    const w = new THREE.Mesh(wheelGeo, wheelMat);
+                    w.position.set(wx, wy, wz);
+                    carGroup.add(w);
+                });
+
+                return carGroup;
+            }
+
+            const playerCar = createCarMesh(0x00e5ff);
+            scene.add(playerCar);
+
+            // AI Traffic / Racer Bots
+            let aiCars = [];
+            for (let i = 0; i < 5; i++) {
+                const aiMesh = createCarMesh(0x7c4dff);
+                const radius = 35 + i * 16;
+                const angle = (i / 5) * Math.PI * 2;
+                aiMesh.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+                scene.add(aiMesh);
+                aiCars.push({ mesh: aiMesh, radius, angle, speed: 0.008 + Math.random() * 0.006 });
+            }
+
+            // Collectible Energy Orbs
+            let orbs = [];
+            let score = 0;
+            function spawnOrb() {
+                const orb = new THREE.Mesh(
+                    new THREE.OctahedronGeometry(1.1, 0),
+                    new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true })
+                );
+                orb.position.set((Math.random() - 0.5) * 180, 1.4, (Math.random() - 0.5) * 180);
+                scene.add(orb);
+                orbs.push(orb);
+            }
+            for (let i = 0; i < 12; i++) spawnOrb();
+
+            // PeerJS Online Multiplayer for 3D Cars
+            let peer = null, conn = null, remoteCarMesh = null;
+            try {
+                peer = new Peer();
+                peer.on('open', (id) => {
+                    const el = document.getElementById('car-peer-id');
+                    if (el) el.textContent = id;
+                    document.getElementById('copy-car-id').onclick = () => copyText(id);
+                });
+                peer.on('connection', (connection) => {
+                    conn = connection;
+                    setupCarP2P();
+                });
+            } catch (e) {}
+
+            document.getElementById('car-join-btn').onclick = () => {
+                const targetId = document.getElementById('car-join-input').value.trim();
+                if (targetId && peer) {
+                    conn = peer.connect(targetId);
+                    setupCarP2P();
+                }
+            };
+
+            function setupCarP2P() {
+                document.getElementById('car-p2p-status').textContent = "● MULTIPLAYER DRIVER ONLINE!";
+                showToast("Friend's 3D Supercar spawned in city!");
+                remoteCarMesh = createCarMesh(0x00ff88);
+                scene.add(remoteCarMesh);
+
+                conn.on('data', (data) => {
+                    if (data.type === 'car_sync' && remoteCarMesh) {
+                        remoteCarMesh.position.set(data.x, 0, data.z);
+                        remoteCarMesh.rotation.y = data.heading;
+                    }
+                });
+            }
+
+            // Car Physics State
+            let carState = { x: 0, z: 0, vx: 0, vz: 0, heading: 0 };
+            let keys = {};
+            const onKeyDown = (e) => {
+                keys[e.code] = true;
+                if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+                if (e.code === 'KeyR') {
+                    carState = { x: 0, z: 0, vx: 0, vz: 0, heading: 0 };
+                    showToast("Vehicle Reset");
+                }
+            };
+            const onKeyUp = (e) => keys[e.code] = false;
+            document.addEventListener('keydown', onKeyDown);
+            document.addEventListener('keyup', onKeyUp);
+
+            let animId, frame = 0;
+            function animate() {
+                animId = requestAnimationFrame(animate);
+                frame++;
+
+                const forwardX = -Math.sin(carState.heading);
+                const forwardZ = -Math.cos(carState.heading);
+
+                const enginePower = 0.032;
+                const isDrifting = keys['Space'];
+                const grip = isDrifting ? 0.965 : 0.94;
+                const turnRate = isDrifting ? 0.048 : 0.035;
+
+                if (keys['KeyW'] || keys['ArrowUp']) {
+                    carState.vx += forwardX * enginePower;
+                    carState.vz += forwardZ * enginePower;
+                }
+                if (keys['KeyS'] || keys['ArrowDown']) {
+                    carState.vx -= forwardX * (enginePower * 0.75);
+                    carState.vz -= forwardZ * (enginePower * 0.75);
+                }
+
+                const speed = Math.hypot(carState.vx, carState.vz);
+                if (speed > 0.04) {
+                    const dirSign = (carState.vx * forwardX + carState.vz * forwardZ) >= 0 ? 1 : -1;
+                    if (keys['KeyA'] || keys['ArrowLeft']) carState.heading += turnRate * dirSign;
+                    if (keys['KeyD'] || keys['ArrowRight']) carState.heading -= turnRate * dirSign;
+                }
+
+                carState.vx *= grip;
+                carState.vz *= grip;
+                carState.x += carState.vx;
+                carState.z += carState.vz;
+
+                // Arena bounds bounce
+                if (Math.abs(carState.x) > 145) { carState.x = Math.sign(carState.x) * 145; carState.vx *= -0.5; }
+                if (Math.abs(carState.z) > 145) { carState.z = Math.sign(carState.z) * 145; carState.vz *= -0.5; }
+
+                // Building collision
+                for (let b of buildings) {
+                    const dx = carState.x - b.x;
+                    const dz = carState.z - b.z;
+                    const dist = Math.hypot(dx, dz);
+                    if (dist < b.r) {
+                        const nx = dx / dist;
+                        const nz = dz / dist;
+                        carState.x = b.x + nx * b.r;
+                        carState.z = b.z + nz * b.r;
+                        carState.vx *= -0.4;
+                        carState.vz *= -0.4;
+                    }
+                }
+
+                playerCar.position.set(carState.x, 0, carState.z);
+                playerCar.rotation.y = carState.heading;
+                // Subtle body roll when turning
+                const steerRoll = (keys['KeyA'] || keys['ArrowLeft'] ? -0.05 : 0) + (keys['KeyD'] || keys['ArrowRight'] ? 0.05 : 0);
+                playerCar.rotation.z = steerRoll * Math.min(1, speed);
+
+                speedEl.textContent = Math.round(speed * 180);
+
+                // Smooth Chase Camera
+                const camOffset = new THREE.Vector3(
+                    Math.sin(carState.heading) * 9.5,
+                    4.2,
+                    Math.cos(carState.heading) * 9.5
+                );
+                const targetCamPos = playerCar.position.clone().add(camOffset);
+                camera.position.lerp(targetCamPos, 0.12);
+                camera.lookAt(playerCar.position.x - Math.sin(carState.heading) * 5, 1.2, playerCar.position.z - Math.cos(carState.heading) * 5);
+
+                // Sync to P2P Friend
+                if (conn && conn.open && frame % 2 === 0) {
+                    conn.send({ type: 'car_sync', x: carState.x, z: carState.z, heading: carState.heading });
+                }
+
+                // Update AI Traffic Cars
+                aiCars.forEach(ai => {
+                    ai.angle += ai.speed;
+                    const nx = Math.cos(ai.angle) * ai.radius;
+                    const nz = Math.sin(ai.angle) * ai.radius;
+                    ai.mesh.lookAt(nx, 0, nz);
+                    ai.mesh.rotateY(Math.PI); // Align front
+                    ai.mesh.position.set(nx, 0, nz);
+                });
+
+                // Orb Collection
+                for (let i = orbs.length - 1; i >= 0; i--) {
+                    orbs[i].rotation.y += 0.04;
+                    if (playerCar.position.distanceTo(orbs[i].position) < 3.5) {
+                        scene.remove(orbs[i]);
+                        orbs.splice(i, 1);
+                        score++;
+                        scoreEl.textContent = score;
+                        spawnOrb();
+                    }
+                }
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            currentCleanup = () => {
+                cancelAnimationFrame(animId);
+                document.removeEventListener('keydown', onKeyDown);
+                document.removeEventListener('keyup', onKeyUp);
+                if (peer) peer.destroy();
+                renderer.dispose();
+            };
+        }
+
+        /* ==========================================================================
+           4. GAME 3: ZOMBIE OUTBREAK (Upgraded Top-Down Shooter)
+           ========================================================================== */
+        function initZombie(container, hud, title, desc) {
+            title.textContent = "ZOMBIE OUTBREAK";
+            desc.textContent = "WASD Move • Mouse Aim & Fire • SPACE Dash";
+            hud.innerHTML = `
+                <span class="text-cyan-300">HP: <span id="z-hp">100</span>%</span>
+                <span class="text-white">KILLS: <span id="z-score">0</span></span>
+            `;
+
+            container.innerHTML = `<canvas id="zombie-canvas" width="840" height="500" class="game-canvas max-w-full cursor-crosshair"></canvas>`;
+            const canvas = document.getElementById('zombie-canvas');
+            const ctx = canvas.getContext('2d');
+            const hpEl = document.getElementById('z-hp');
+            const scoreEl = document.getElementById('z-score');
+
+            let player = { x: 420, y: 250, r: 15, speed: 4.2, hp: 100, dashCd: 0 };
+            let bullets = [];
+            let zombies = [];
+            let sparks = [];
+            let keys = {};
+            let mouse = { x: 420, y: 250 };
+            let score = 0, frame = 0, gameOver = false;
+
+            const keyDown = (e) => {
+                keys[e.code] = true;
+                if (e.code === 'Space' && player.dashCd <= 0 && !gameOver) {
+                    e.preventDefault();
+                    const ang = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+                    player.x = Math.max(20, Math.min(canvas.width - 20, player.x + Math.cos(ang) * 75));
+                    player.y = Math.max(20, Math.min(canvas.height - 20, player.y + Math.sin(ang) * 75));
+                    player.dashCd = 60;
+                }
+            };
+            const keyUp = (e) => keys[e.code] = false;
+            const mouseMove = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
+                mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
+            };
+            const mouseDown = () => {
+                if (gameOver) {
+                    player = { x: 420, y: 250, r: 15, speed: 4.2, hp: 100, dashCd: 0 };
+                    zombies = []; bullets = []; score = 0; gameOver = false;
+                    hpEl.textContent = 100; scoreEl.textContent = 0;
+                    return;
+                }
+                const angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+                bullets.push({ x: player.x, y: player.y, vx: Math.cos(angle) * 13, vy: Math.sin(angle) * 13 });
+            };
+
+            document.addEventListener('keydown', keyDown);
+            document.addEventListener('keyup', keyUp);
+            canvas.addEventListener('mousemove', mouseMove);
+            canvas.addEventListener('mousedown', mouseDown);
+
+            let animId;
+            function loop() {
+                ctx.fillStyle = 'rgba(4, 8, 20, 0.45)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                if (!gameOver) {
+                    frame++;
+                    if (player.dashCd > 0) player.dashCd--;
+                    if (keys['KeyW'] || keys['ArrowUp']) player.y = Math.max(player.r, player.y - player.speed);
+                    if (keys['KeyS'] || keys['ArrowDown']) player.y = Math.min(canvas.height - player.r, player.y + player.speed);
+                    if (keys['KeyA'] || keys['ArrowLeft']) player.x = Math.max(player.r, player.x - player.speed);
+                    if (keys['KeyD'] || keys['ArrowRight']) player.x = Math.min(canvas.width - player.r, player.x + player.speed);
+
+                    if (frame % Math.max(18, 55 - Math.floor(score / 2)) === 0) {
+                        const edge = Math.floor(Math.random() * 4);
+                        let zx = edge === 1 ? canvas.width + 20 : edge === 3 ? -20 : Math.random() * canvas.width;
+                        let zy = edge === 0 ? -20 : edge === 2 ? canvas.height + 20 : Math.random() * canvas.height;
+                        zombies.push({ x: zx, y: zy, r: 14, speed: 1.7 + Math.random() * 1.4 });
+                    }
+
+                    for (let i = bullets.length - 1; i >= 0; i--) {
+                        let b = bullets[i];
+                        b.x += b.vx; b.y += b.vy;
+                        if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) bullets.splice(i, 1);
+                    }
+
+                    for (let i = zombies.length - 1; i >= 0; i--) {
+                        let z = zombies[i];
+                        const angle = Math.atan2(player.y - z.y, player.x - z.x);
+                        z.x += Math.cos(angle) * z.speed;
+                        z.y += Math.sin(angle) * z.speed;
+
+                        if (Math.hypot(player.x - z.x, player.y - z.y) < player.r + z.r) {
+                            player.hp -= 1;
+                            hpEl.textContent = Math.max(0, player.hp);
+                            if (player.hp <= 0) gameOver = true;
+                        }
+
+                        for (let j = bullets.length - 1; j >= 0; j--) {
+                            let b = bullets[j];
+                            if (Math.hypot(b.x - z.x, b.y - z.y) < z.r + 6) {
+                                for (let k = 0; k < 6; k++) {
+                                    sparks.push({ x: z.x, y: z.y, vx: (Math.random()-0.5)*6, vy: (Math.random()-0.5)*6, life: 15 });
+                                }
+                                zombies.splice(i, 1);
+                                bullets.splice(j, 1);
+                                score++;
+                                scoreEl.textContent = score;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                // Sparks
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    let s = sparks[i];
+                    s.x += s.vx; s.y += s.vy; s.life--;
+                    ctx.fillStyle = '#00e5ff';
+                    ctx.fillRect(s.x, s.y, 3, 3);
+                    if (s.life <= 0) sparks.splice(i, 1);
+                }
+
+                // Player
+                ctx.save();
+                ctx.translate(player.x, player.y);
+                ctx.rotate(Math.atan2(mouse.y - player.y, mouse.x - player.x));
+                ctx.fillStyle = '#00e5ff';
+                ctx.shadowBlur = 12; ctx.shadowColor = '#00e5ff';
+                ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(10, -2.5, 14, 5);
+                ctx.restore();
+
+                // Bullets
+                ctx.fillStyle = '#7ceeff';
+                bullets.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, 3.5, 0, Math.PI * 2); ctx.fill(); });
+
+                // Zombies
+                ctx.fillStyle = '#ff2a6d';
+                ctx.shadowBlur = 10; ctx.shadowColor = '#ff2a6d';
+                zombies.forEach(z => { ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill(); });
+                ctx.shadowBlur = 0;
+
+                if (gameOver) {
+                    ctx.fillStyle = 'rgba(4, 8, 20, 0.85)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = '#00e5ff';
+                    ctx.font = 'bold 30px Orbitron';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('OUTBREAK OVERWHELMED', canvas.width / 2, 230);
+                    ctx.font = '18px Rajdhani';
+                    ctx.fillText(`Eliminations: ${score} — Click to Redeploy`, canvas.width / 2, 270);
+                }
+
+                animId = requestAnimationFrame(loop);
+            }
+            animId = requestAnimationFrame(loop);
+
+            currentCleanup = () => {
+                cancelAnimationFrame(animId);
+                document.removeEventListener('keydown', keyDown);
+                document.removeEventListener('keyup', keyUp);
+            };
+        }
+
+        /* ==========================================================================
+           5. GAME 4: NEON TETRIS (With Ghost Piece Preview)
            ========================================================================== */
         function initTetris(container, hud, title, desc) {
             title.textContent = "NEON TETRIS";
-            desc.textContent = "Arrow Keys to Move & Rotate | Down to Soft Drop | Space to Hard Drop";
+            desc.textContent = "Arrows Move & Rotate • Down Soft Drop • Space Hard Drop";
+            hud.innerHTML = `<span class="text-cyan-300">SCORE: <span id="tetris-score" class="text-white">0</span></span>`;
             
-            hud.innerHTML = `<span class="neon-text">SCORE: <span id="tetris-score">0</span></span>`;
             container.innerHTML = `
                 <div class="flex flex-col items-center gap-4">
                     <canvas id="tetris-canvas" width="300" height="600" class="game-canvas"></canvas>
                     <div class="flex gap-2 md:hidden">
-                        <button class="neon-btn px-4 py-3 rounded font-bold" id="t-left">◀</button>
-                        <button class="neon-btn px-4 py-3 rounded font-bold" id="t-rot">↻</button>
-                        <button class="neon-btn px-4 py-3 rounded font-bold" id="t-down">▼</button>
-                        <button class="neon-btn px-4 py-3 rounded font-bold" id="t-right">▶</button>
+                        <button class="neon-btn px-4 py-3 rounded-xl font-bold" id="t-left">◀</button>
+                        <button class="neon-btn px-4 py-3 rounded-xl font-bold" id="t-rot">↻</button>
+                        <button class="neon-btn px-4 py-3 rounded-xl font-bold" id="t-down">▼</button>
+                        <button class="neon-btn px-4 py-3 rounded-xl font-bold" id="t-right">▶</button>
                     </div>
                 </div>
             `;
@@ -532,37 +1409,25 @@
             const scoreEl = document.getElementById('tetris-score');
             const COLS = 10, ROWS = 20, BLOCK = 30;
             let board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-            let score = 0;
-            let gameOver = false;
+            let score = 0, gameOver = false;
 
             const SHAPES = [
-                [[1, 1, 1, 1]], // I
-                [[1, 1], [1, 1]], // O
-                [[0, 1, 0], [1, 1, 1]], // T
-                [[1, 0, 0], [1, 1, 1]], // L
-                [[0, 0, 1], [1, 1, 1]], // J
-                [[0, 1, 1], [1, 1, 0]], // S
-                [[1, 1, 0], [0, 1, 1]]  // Z
+                [[1, 1, 1, 1]], [[1, 1], [1, 1]], [[0, 1, 0], [1, 1, 1]],
+                [[1, 0, 0], [1, 1, 1]], [[0, 0, 1], [1, 1, 1]], [[0, 1, 1], [1, 1, 0]], [[1, 1, 0], [0, 1, 1]]
             ];
-            const COLORS = ['#00f3ff', '#38bdf8', '#818cf8', '#2dd4bf', '#60a5fa', '#a5f3fc', '#0284c7'];
+            const COLORS = ['#00e5ff', '#2979ff', '#7c4dff', '#00b0ff', '#3d5afe', '#18ffff', '#651fff'];
 
             let piece = spawnPiece();
             function spawnPiece() {
                 const idx = Math.floor(Math.random() * SHAPES.length);
-                return {
-                    shape: SHAPES[idx],
-                    color: COLORS[idx],
-                    x: Math.floor(COLS / 2) - 1,
-                    y: 0
-                };
+                return { shape: SHAPES[idx], color: COLORS[idx], x: Math.floor(COLS / 2) - 1, y: 0 };
             }
 
             function collide(p, offX = 0, offY = 0, newShape = p.shape) {
                 for (let r = 0; r < newShape.length; r++) {
                     for (let c = 0; c < newShape[r].length; c++) {
                         if (!newShape[r][c]) continue;
-                        let nx = p.x + c + offX;
-                        let ny = p.y + r + offY;
+                        let nx = p.x + c + offX, ny = p.y + r + offY;
                         if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
                         if (ny >= 0 && board[ny][nx]) return true;
                     }
@@ -571,13 +1436,9 @@
             }
 
             function merge() {
-                piece.shape.forEach((row, r) => {
-                    row.forEach((val, c) => {
-                        if (val && piece.y + r >= 0) {
-                            board[piece.y + r][piece.x + c] = piece.color;
-                        }
-                    });
-                });
+                piece.shape.forEach((row, r) => row.forEach((val, c) => {
+                    if (val && piece.y + r >= 0) board[piece.y + r][piece.x + c] = piece.color;
+                }));
             }
 
             function clearLines() {
@@ -586,8 +1447,7 @@
                     if (board[r].every(cell => cell !== 0)) {
                         board.splice(r, 1);
                         board.unshift(Array(COLS).fill(0));
-                        lines++;
-                        r++;
+                        lines++; r++;
                     }
                 }
                 if (lines > 0) {
@@ -602,55 +1462,59 @@
             }
 
             function drop() {
-                if (!collide(piece, 0, 1)) {
-                    piece.y++;
-                } else {
-                    merge();
-                    clearLines();
-                    piece = spawnPiece();
-                    if (collide(piece)) {
-                        gameOver = true;
-                        showToast(`Game Over! Final Score: ${score}`);
-                    }
+                if (!collide(piece, 0, 1)) piece.y++;
+                else {
+                    merge(); clearLines(); piece = spawnPiece();
+                    if (collide(piece)) { gameOver = true; showToast(`Game Over! Score: ${score}`); }
                 }
             }
 
             function draw() {
-                ctx.fillStyle = '#020617';
+                ctx.fillStyle = '#040814';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                // Grid lines
-                ctx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
+                ctx.strokeStyle = 'rgba(0, 229, 255, 0.05)';
                 for (let r = 0; r < ROWS; r++) {
                     for (let c = 0; c < COLS; c++) {
                         ctx.strokeRect(c * BLOCK, r * BLOCK, BLOCK, BLOCK);
-                        if (board[r][c]) drawBlock(c, r, board[r][c]);
+                        if (board[r][c]) drawBlock(c, r, board[r][c], false);
                     }
                 }
 
+                // Ghost landing preview
+                let ghostY = piece.y;
+                while (!collide(piece, 0, ghostY - piece.y + 1)) ghostY++;
+                piece.shape.forEach((row, r) => row.forEach((val, c) => {
+                    if (val) drawBlock(piece.x + c, ghostY + r, piece.color, true);
+                }));
+
                 // Active piece
-                piece.shape.forEach((row, r) => {
-                    row.forEach((val, c) => {
-                        if (val) drawBlock(piece.x + c, piece.y + r, piece.color);
-                    });
-                });
+                piece.shape.forEach((row, r) => row.forEach((val, c) => {
+                    if (val) drawBlock(piece.x + c, piece.y + r, piece.color, false);
+                }));
 
                 if (gameOver) {
-                    ctx.fillStyle = 'rgba(2, 6, 23, 0.8)';
+                    ctx.fillStyle = 'rgba(4, 8, 20, 0.85)';
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.fillStyle = '#00f3ff';
-                    ctx.font = 'bold 24px Orbitron';
+                    ctx.fillStyle = '#00e5ff';
+                    ctx.font = 'bold 22px Orbitron';
                     ctx.textAlign = 'center';
-                    ctx.fillText('SYSTEM HALTED', canvas.width / 2, canvas.height / 2);
+                    ctx.fillText('MATRIX FULL', canvas.width / 2, canvas.height / 2);
                     ctx.font = '14px Rajdhani';
-                    ctx.fillText('Press R to Restart', canvas.width / 2, canvas.height / 2 + 30);
+                    ctx.fillText('Press R to Restart', canvas.width / 2, canvas.height / 2 + 28);
                 }
             }
 
-            function drawBlock(x, y, color) {
+            function drawBlock(x, y, color, isGhost) {
+                if (isGhost) {
+                    ctx.strokeStyle = color;
+                    ctx.globalAlpha = 0.3;
+                    ctx.strokeRect(x * BLOCK + 3, y * BLOCK + 3, BLOCK - 6, BLOCK - 6);
+                    ctx.globalAlpha = 1;
+                    return;
+                }
                 ctx.fillStyle = color;
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = color;
+                ctx.shadowBlur = 8; ctx.shadowColor = color;
                 ctx.fillRect(x * BLOCK + 2, y * BLOCK + 2, BLOCK - 4, BLOCK - 4);
                 ctx.shadowBlur = 0;
             }
@@ -679,13 +1543,8 @@
 
             let lastTime = 0, dropCounter = 0, animId;
             function update(time = 0) {
-                const delta = time - lastTime;
-                lastTime = time;
-                dropCounter += delta;
-                if (dropCounter > 500 && !gameOver) {
-                    drop();
-                    dropCounter = 0;
-                }
+                const delta = time - lastTime; lastTime = time; dropCounter += delta;
+                if (dropCounter > 480 && !gameOver) { drop(); dropCounter = 0; }
                 draw();
                 animId = requestAnimationFrame(update);
             }
@@ -698,42 +1557,32 @@
         }
 
         /* ==========================================================================
-           4. GAME 3: CYBER DINO RUN (Chrome Dino Clone)
+           6. GAME 5: CYBER DINO RUN
            ========================================================================== */
         function initDino(container, hud, title, desc) {
             title.textContent = "CYBER DINO RUN";
-            desc.textContent = "Press SPACE, UP ARROW, or Tap/Click Canvas to Jump!";
-            hud.innerHTML = `<span class="neon-text">DISTANCE: <span id="dino-score">0</span>m</span>`;
+            desc.textContent = "SPACE / UP / Click to Jump • DOWN to Fast-Fall";
+            hud.innerHTML = `<span class="text-cyan-300">DISTANCE: <span id="dino-score" class="text-white">0</span>m</span>`;
 
-            container.innerHTML = `<canvas id="dino-canvas" width="800" height="300" class="game-canvas max-w-full"></canvas>`;
+            container.innerHTML = `<canvas id="dino-canvas" width="820" height="300" class="game-canvas max-w-full"></canvas>`;
             const canvas = document.getElementById('dino-canvas');
             const ctx = canvas.getContext('2d');
             const scoreEl = document.getElementById('dino-score');
 
-            let dino = { x: 60, y: 220, w: 34, h: 40, vy: 0, grounded: true };
-            let obstacles = [];
-            let score = 0;
-            let speed = 6;
-            let gameOver = false;
-            let frame = 0;
+            let dino = { x: 60, y: 220, w: 32, h: 40, vy: 0, grounded: true };
+            let obstacles = [], score = 0, speed = 6.5, gameOver = false, frame = 0;
 
             function jump() {
                 if (gameOver) {
-                    // Restart
-                    obstacles = []; score = 0; speed = 6; gameOver = false; dino.y = 220; dino.vy = 0;
+                    obstacles = []; score = 0; speed = 6.5; gameOver = false; dino.y = 220; dino.vy = 0;
                     return;
                 }
-                if (dino.grounded) {
-                    dino.vy = -13;
-                    dino.grounded = false;
-                }
+                if (dino.grounded) { dino.vy = -13.2; dino.grounded = false; }
             }
 
             function handleKey(e) {
-                if (e.code === 'Space' || e.code === 'ArrowUp') {
-                    e.preventDefault();
-                    jump();
-                }
+                if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
+                if (e.code === 'ArrowDown' && !dino.grounded) { e.preventDefault(); dino.vy += 4; }
             }
             document.addEventListener('keydown', handleKey);
             canvas.addEventListener('mousedown', jump);
@@ -741,81 +1590,54 @@
 
             let animId;
             function loop() {
-                ctx.fillStyle = '#020617';
+                ctx.fillStyle = '#040814';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                // Neon Ground
-                ctx.strokeStyle = '#00f3ff';
+                ctx.strokeStyle = '#00e5ff';
                 ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(0, 260);
-                ctx.lineTo(canvas.width, 260);
-                ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, 260); ctx.lineTo(canvas.width, 260); ctx.stroke();
 
                 if (!gameOver) {
-                    frame++;
-                    score += 0.2;
-                    speed += 0.001;
+                    frame++; score += 0.22; speed += 0.0012;
                     scoreEl.textContent = Math.floor(score);
 
-                    // Dino physics
-                    dino.vy += 0.65;
-                    dino.y += dino.vy;
-                    if (dino.y >= 220) {
-                        dino.y = 220;
-                        dino.vy = 0;
-                        dino.grounded = true;
+                    dino.vy += 0.68; dino.y += dino.vy;
+                    if (dino.y >= 220) { dino.y = 220; dino.vy = 0; dino.grounded = true; }
+
+                    if (frame % Math.max(52, Math.floor(105 - speed * 3)) === 0) {
+                        const isFlying = Math.random() > 0.7 && score > 80;
+                        obstacles.push({ x: canvas.width, y: isFlying ? 185 : 225, w: 22, h: isFlying ? 22 : 35 });
                     }
 
-                    // Spawn obstacles
-                    if (frame % Math.max(55, Math.floor(110 - speed * 3)) === 0) {
-                        const isFlying = Math.random() > 0.7 && score > 100;
-                        obstacles.push({
-                            x: canvas.width,
-                            y: isFlying ? 185 : 225,
-                            w: 24,
-                            h: isFlying ? 25 : 35
-                        });
-                    }
-
-                    // Move & check collision
                     for (let i = obstacles.length - 1; i >= 0; i--) {
                         let o = obstacles[i];
                         o.x -= speed;
-
                         if (dino.x < o.x + o.w - 4 && dino.x + dino.w - 4 > o.x &&
-                            dino.y < o.y + o.h - 4 && dino.y + dino.h - 4 > o.y) {
-                            gameOver = true;
-                        }
+                            dino.y < o.y + o.h - 4 && dino.y + dino.h - 4 > o.y) gameOver = true;
                         if (o.x + o.w < 0) obstacles.splice(i, 1);
                     }
                 }
 
-                // Draw Dino (Cyber T-Rex silhouette)
-                ctx.fillStyle = '#00f3ff';
-                ctx.shadowBlur = 12;
-                ctx.shadowColor = '#00f3ff';
+                ctx.fillStyle = '#00e5ff';
+                ctx.shadowBlur = 10; ctx.shadowColor = '#00e5ff';
                 ctx.fillRect(dino.x, dino.y, dino.w, dino.h);
-                ctx.fillStyle = '#020617';
-                ctx.fillRect(dino.x + 22, dino.y + 6, 6, 6); // Eye
+                ctx.fillStyle = '#040814';
+                ctx.fillRect(dino.x + 20, dino.y + 6, 6, 6);
 
-                // Draw Obstacles
-                ctx.fillStyle = '#ff0055';
-                ctx.shadowColor = '#ff0055';
-                obstacles.forEach(o => {
-                    ctx.fillRect(o.x, o.y, o.w, o.h);
-                });
+                ctx.fillStyle = '#7c4dff';
+                ctx.shadowColor = '#7c4dff';
+                obstacles.forEach(o => ctx.fillRect(o.x, o.y, o.w, o.h));
                 ctx.shadowBlur = 0;
 
                 if (gameOver) {
-                    ctx.fillStyle = 'rgba(2, 6, 23, 0.75)';
+                    ctx.fillStyle = 'rgba(4, 8, 20, 0.8)';
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.fillStyle = '#00f3ff';
-                    ctx.font = 'bold 28px Orbitron';
+                    ctx.fillStyle = '#00e5ff';
+                    ctx.font = 'bold 26px Orbitron';
                     ctx.textAlign = 'center';
-                    ctx.fillText('CONNECTION LOST // CRASHED', canvas.width / 2, 130);
+                    ctx.fillText('SYSTEM COLLISION', canvas.width / 2, 130);
                     ctx.font = '16px Rajdhani';
-                    ctx.fillText('Press SPACE or Click to Reboot', canvas.width / 2, 165);
+                    ctx.fillText('Press SPACE or Click to Restart', canvas.width / 2, 165);
                 }
 
                 animId = requestAnimationFrame(loop);
@@ -829,625 +1651,153 @@
         }
 
         /* ==========================================================================
-           5. GAME 4: NEON ZOMBIE SHOOTER
+           7. GAME 6: CPS OVERDRIVE
            ========================================================================== */
-        function initZombie(container, hud, title, desc) {
-            title.textContent = "NEON ZOMBIE SURVIVAL";
-            desc.textContent = "WASD / Arrows to Move | Mouse to Aim & Click to Shoot";
-            hud.innerHTML = `
-                <span class="text-emerald-400">HP: <span id="z-hp">100</span>%</span>
-                <span class="neon-text">KILLS: <span id="z-score">0</span></span>
-            `;
-
-            container.innerHTML = `<canvas id="zombie-canvas" width="800" height="500" class="game-canvas max-w-full cursor-crosshair"></canvas>`;
-            const canvas = document.getElementById('zombie-canvas');
-            const ctx = canvas.getContext('2d');
-            const hpEl = document.getElementById('z-hp');
-            const scoreEl = document.getElementById('z-score');
-
-            let player = { x: 400, y: 250, r: 16, speed: 4, hp: 100 };
-            let bullets = [];
-            let zombies = [];
-            let keys = {};
-            let mouse = { x: 400, y: 250 };
-            let score = 0;
-            let frame = 0;
-            let gameOver = false;
-
-            const keyDown = (e) => keys[e.code] = true;
-            const keyUp = (e) => keys[e.code] = false;
-            const mouseMove = (e) => {
-                const rect = canvas.getBoundingClientRect();
-                mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
-                mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
-            };
-            const mouseDown = () => {
-                if (gameOver) {
-                    player.hp = 100; player.x = 400; player.y = 250;
-                    zombies = []; bullets = []; score = 0; gameOver = false;
-                    hpEl.textContent = 100; scoreEl.textContent = 0;
-                    return;
-                }
-                const angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
-                bullets.push({
-                    x: player.x, y: player.y,
-                    vx: Math.cos(angle) * 11,
-                    vy: Math.sin(angle) * 11
-                });
-            };
-
-            document.addEventListener('keydown', keyDown);
-            document.addEventListener('keyup', keyUp);
-            canvas.addEventListener('mousemove', mouseMove);
-            canvas.addEventListener('mousedown', mouseDown);
-
-            let animId;
-            function loop() {
-                ctx.fillStyle = 'rgba(2, 6, 23, 0.35)'; // Slight motion trail
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                if (!gameOver) {
-                    frame++;
-                    if (keys['KeyW'] || keys['ArrowUp']) player.y = Math.max(player.r, player.y - player.speed);
-                    if (keys['KeyS'] || keys['ArrowDown']) player.y = Math.min(canvas.height - player.r, player.y + player.speed);
-                    if (keys['KeyA'] || keys['ArrowLeft']) player.x = Math.max(player.r, player.x - player.speed);
-                    if (keys['KeyD'] || keys['ArrowRight']) player.x = Math.min(canvas.width - player.r, player.x + player.speed);
-
-                    // Spawn zombies
-                    if (frame % Math.max(20, 65 - Math.floor(score / 2)) === 0) {
-                        const edge = Math.floor(Math.random() * 4);
-                        let zx, zy;
-                        if (edge === 0) { zx = Math.random() * canvas.width; zy = -20; }
-                        else if (edge === 1) { zx = canvas.width + 20; zy = Math.random() * canvas.height; }
-                        else if (edge === 2) { zx = Math.random() * canvas.width; zy = canvas.height + 20; }
-                        else { zx = -20; zy = Math.random() * canvas.height; }
-                        zombies.push({ x: zx, y: zy, r: 15, speed: 1.6 + Math.random() * 1.2 });
-                    }
-
-                    // Update bullets
-                    for (let i = bullets.length - 1; i >= 0; i--) {
-                        let b = bullets[i];
-                        b.x += b.vx; b.y += b.vy;
-                        if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) bullets.splice(i, 1);
-                    }
-
-                    // Update zombies
-                    for (let i = zombies.length - 1; i >= 0; i--) {
-                        let z = zombies[i];
-                        const angle = Math.atan2(player.y - z.y, player.x - z.x);
-                        z.x += Math.cos(angle) * z.speed;
-                        z.y += Math.sin(angle) * z.speed;
-
-                        // Player collision
-                        if (Math.hypot(player.x - z.x, player.y - z.y) < player.r + z.r) {
-                            player.hp -= 1;
-                            hpEl.textContent = Math.max(0, player.hp);
-                            if (player.hp <= 0) gameOver = true;
-                        }
-
-                        // Bullet collision
-                        for (let j = bullets.length - 1; j >= 0; j--) {
-                            let b = bullets[j];
-                            if (Math.hypot(b.x - z.x, b.y - z.y) < z.r + 5) {
-                                zombies.splice(i, 1);
-                                bullets.splice(j, 1);
-                                score++;
-                                scoreEl.textContent = score;
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                // Draw Player
-                ctx.save();
-                ctx.translate(player.x, player.y);
-                ctx.rotate(Math.atan2(mouse.y - player.y, mouse.x - player.x));
-                ctx.fillStyle = '#00f3ff';
-                ctx.shadowBlur = 15; ctx.shadowColor = '#00f3ff';
-                ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(10, -3, 14, 6); // Gun barrel
-                ctx.restore();
-
-                // Draw Bullets
-                ctx.fillStyle = '#38bdf8';
-                bullets.forEach(b => {
-                    ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2); ctx.fill();
-                });
-
-                // Draw Zombies
-                ctx.fillStyle = '#10b981';
-                ctx.shadowBlur = 10; ctx.shadowColor = '#10b981';
-                zombies.forEach(z => {
-                    ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
-                });
-                ctx.shadowBlur = 0;
-
-                if (gameOver) {
-                    ctx.fillStyle = 'rgba(2, 6, 23, 0.8)';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.fillStyle = '#00f3ff';
-                    ctx.font = 'bold 30px Orbitron';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('SWARM OVERWHELMED', canvas.width / 2, 230);
-                    ctx.font = '18px Rajdhani';
-                    ctx.fillText(`Kills: ${score} — Click anywhere to respawn`, canvas.width / 2, 270);
-                }
-
-                animId = requestAnimationFrame(loop);
-            }
-            animId = requestAnimationFrame(loop);
-
-            currentCleanup = () => {
-                cancelAnimationFrame(animId);
-                document.removeEventListener('keydown', keyDown);
-                document.removeEventListener('keyup', keyUp);
-            };
-        }
-
-        /* ==========================================================================
-           6. GAME 5: CAR DRIFT SIMULATOR
-           ========================================================================== */
-        function initCar(container, hud, title, desc) {
-            title.textContent = "CYBER DRIFT SIMULATOR";
-            desc.textContent = "WASD or Arrow Keys to Drive & Drift | Collect Glowing Checkpoints";
-            hud.innerHTML = `<span class="neon-text">CHECKPOINTS: <span id="car-score">0</span></span>`;
-
-            container.innerHTML = `<canvas id="car-canvas" width="800" height="500" class="game-canvas max-w-full"></canvas>`;
-            const canvas = document.getElementById('car-canvas');
-            const ctx = canvas.getContext('2d');
-            const scoreEl = document.getElementById('car-score');
-
-            let car = { x: 400, y: 250, vx: 0, vy: 0, angle: 0, speed: 0 };
-            let skidMarks = [];
-            let checkpoint = { x: 650, y: 150, r: 25 };
-            let score = 0;
-            let keys = {};
-
-            const keyDown = (e) => { keys[e.code] = true; if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault(); };
-            const keyUp = (e) => keys[e.code] = false;
-            document.addEventListener('keydown', keyDown);
-            document.addEventListener('keyup', keyUp);
-
-            let animId;
-            function loop() {
-                ctx.fillStyle = '#020617';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                // Track grid
-                ctx.strokeStyle = 'rgba(0, 243, 255, 0.06)';
-                for (let x = 0; x < canvas.width; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
-                for (let y = 0; y < canvas.height; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
-
-                // Physics controls
-                const accel = 0.25;
-                const friction = 0.96;
-                const turnSpeed = 0.065;
-
-                if (keys['KeyW'] || keys['ArrowUp']) {
-                    car.vx += Math.cos(car.angle) * accel;
-                    car.vy += Math.sin(car.angle) * accel;
-                }
-                if (keys['KeyS'] || keys['ArrowDown']) {
-                    car.vx -= Math.cos(car.angle) * (accel * 0.7);
-                    car.vy -= Math.sin(car.angle) * (accel * 0.7);
-                }
-
-                const currentSpeed = Math.hypot(car.vx, car.vy);
-                if (currentSpeed > 0.3) {
-                    if (keys['KeyA'] || keys['ArrowLeft']) car.angle -= turnSpeed;
-                    if (keys['KeyD'] || keys['ArrowRight']) car.angle += turnSpeed;
-                }
-
-                // Drift lateral friction
-                car.vx *= friction;
-                car.vy *= friction;
-                car.x += car.vx;
-                car.y += car.vy;
-
-                // Screen wrap
-                if (car.x < 0) car.x = canvas.width;
-                if (car.x > canvas.width) car.x = 0;
-                if (car.y < 0) car.y = canvas.height;
-                if (car.y > canvas.height) car.y = 0;
-
-                // Calculate drift angle for neon tire marks
-                const moveAngle = Math.atan2(car.vy, car.vx);
-                const driftDiff = Math.abs(Math.sin(car.angle - moveAngle));
-                if (currentSpeed > 2.5 && driftDiff > 0.25) {
-                    skidMarks.push({ x: car.x, y: car.y, alpha: 0.8 });
-                }
-
-                // Draw & fade skidmarks
-                for (let i = skidMarks.length - 1; i >= 0; i--) {
-                    let s = skidMarks[i];
-                    s.alpha -= 0.008;
-                    if (s.alpha <= 0) { skidMarks.splice(i, 1); continue; }
-                    ctx.fillStyle = `rgba(0, 243, 255, ${s.alpha * 0.5})`;
-                    ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
-                }
-
-                // Checkpoint logic
-                if (Math.hypot(car.x - checkpoint.x, car.y - checkpoint.y) < checkpoint.r + 18) {
-                    score++;
-                    scoreEl.textContent = score;
-                    checkpoint.x = 60 + Math.random() * (canvas.width - 120);
-                    checkpoint.y = 60 + Math.random() * (canvas.height - 120);
-                }
-
-                // Draw Checkpoint
-                ctx.strokeStyle = '#00f3ff';
-                ctx.lineWidth = 3;
-                ctx.shadowBlur = 15; ctx.shadowColor = '#00f3ff';
-                ctx.beginPath(); ctx.arc(checkpoint.x, checkpoint.y, checkpoint.r, 0, Math.PI * 2); ctx.stroke();
-
-                // Draw Neon Car
-                ctx.save();
-                ctx.translate(car.x, car.y);
-                ctx.rotate(car.angle);
-                ctx.fillStyle = '#020617';
-                ctx.strokeStyle = '#00f3ff';
-                ctx.lineWidth = 2;
-                ctx.fillRect(-18, -10, 36, 20);
-                ctx.strokeRect(-18, -10, 36, 20);
-                // Headlights
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(14, -8, 4, 4);
-                ctx.fillRect(14, 4, 4, 4);
-                ctx.restore();
-                ctx.shadowBlur = 0;
-
-                animId = requestAnimationFrame(loop);
-            }
-            animId = requestAnimationFrame(loop);
-
-            currentCleanup = () => {
-                cancelAnimationFrame(animId);
-                document.removeEventListener('keydown', keyDown);
-                document.removeEventListener('keyup', keyUp);
-            };
-        }
-
-        /* ==========================================================================
-           7. GAME 6: CYBER ARENA 3D (Three.js + AI Bots + Serverless PeerJS P2P!)
-           ========================================================================== */
-        function initFPS3D(container, hud, title, desc) {
-            title.textContent = "CYBER ARENA 3D // BOTS & ONLINE P2P";
-            desc.textContent = "Click canvas to Lock Mouse | WASD to Move | Click to Fire | Share Peer ID for Online PvP!";
+        function initCPS(container, hud, title, desc) {
+            title.textContent = "CPS OVERDRIVE";
+            desc.textContent = "Select a time interval and click the cyber pad as fast as possible!";
             
-            hud.innerHTML = `
-                <span class="text-emerald-400">HP: <span id="fps-hp">100</span></span>
-                <span class="neon-text">FRAGS: <span id="fps-score">0</span></span>
-            `;
+            let duration = 5, clicks = 0, timeLeft = duration, isRunning = false, isFinished = false, timerInterval = null;
 
             container.innerHTML = `
-                <div class="w-full flex flex-col items-center gap-4">
-                    <!-- Online P2P Connection Bar (Works natively on GitHub Pages!) -->
-                    <div class="w-full max-w-4xl neon-border bg-slate-900/80 p-3 rounded-xl flex flex-wrap justify-between items-center gap-3 text-xs">
-                        <div class="flex items-center gap-2">
-                            <span class="text-cyan-400 font-bold">YOUR P2P ID:</span>
-                            <code id="my-peer-id" class="bg-slate-950 px-2 py-1 rounded text-white select-all">Initializing...</code>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input id="join-peer-input" type="text" placeholder="Friend's Peer ID" class="bg-slate-950 border border-cyan-500/50 rounded px-2 py-1 text-white outline-none">
-                            <button id="join-peer-btn" class="neon-btn px-3 py-1 rounded font-bold">CONNECT PVP</button>
-                        </div>
-                        <div id="p2p-status" class="text-emerald-400 font-bold">MODE: SOLO + AI BOTS</div>
+                <div class="w-full max-w-xl space-y-6 text-center">
+                    <div class="flex justify-center gap-3 flex-wrap" id="cps-durations">
+                        <button class="neon-btn px-4 py-2 rounded-xl font-bold" data-sec="1">1 SEC</button>
+                        <button class="neon-btn px-4 py-2 rounded-xl font-bold" data-sec="5">5 SEC</button>
+                        <button class="neon-btn px-4 py-2 rounded-xl font-bold" data-sec="10">10 SEC</button>
+                        <button class="neon-btn px-4 py-2 rounded-xl font-bold" data-sec="30">30 SEC</button>
                     </div>
 
-                    <div id="three-wrapper" class="relative w-full max-w-4xl h-[460px] rounded-xl overflow-hidden neon-border cursor-crosshair">
-                        <div id="crosshair" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-cyan-400 text-2xl pointer-events-none select-none">+</div>
-                        <div id="lock-hint" class="absolute inset-0 bg-slate-950/70 flex items-center justify-center text-center p-4">
-                            <div>
-                                <p class="text-2xl font-bold neon-text mb-2">CLICK TO ENTER 3D ARENA</p>
-                                <p class="text-sm text-cyan-200">WASD to Move • Mouse to Look • Left Click to Shoot</p>
-                            </div>
+                    <div class="grid grid-cols-3 gap-4 neon-panel rounded-2xl p-4">
+                        <div>
+                            <div class="text-xs text-blue-300">TIMER</div>
+                            <div id="cps-timer" class="text-3xl font-black text-white">5.0s</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-blue-300">CLICKS</div>
+                            <div id="cps-clicks" class="text-3xl font-black text-white">0</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-blue-300">CPS SPEED</div>
+                            <div id="cps-score" class="text-3xl font-black text-cyan-300">0.0</div>
                         </div>
                     </div>
+
+                    <div id="cps-pad" class="w-full h-64 rounded-2xl border border-cyan-400/50 bg-gradient-to-br from-cyan-500/10 to-blue-600/15 hover:from-cyan-500/20 hover:to-blue-600/25 flex flex-col items-center justify-center cursor-pointer transition-transform active:scale-95 select-none shadow-lg shadow-cyan-500/10">
+                        <span class="text-3xl font-black neon-title tracking-wider" id="cps-pad-text">CLICK TO START</span>
+                        <span class="text-sm text-blue-200/70 mt-2" id="cps-pad-sub">Timer begins on first click</span>
+                    </div>
+
+                    <button id="cps-reset" class="neon-btn px-6 py-2.5 rounded-xl font-bold hidden">RESET TEST</button>
                 </div>
             `;
 
-            const wrapper = document.getElementById('three-wrapper');
-            const lockHint = document.getElementById('lock-hint');
-            const hpEl = document.getElementById('fps-hp');
-            const scoreEl = document.getElementById('fps-score');
+            const pad = document.getElementById('cps-pad');
+            const padText = document.getElementById('cps-pad-text');
+            const padSub = document.getElementById('cps-pad-sub');
+            const timerEl = document.getElementById('cps-timer');
+            const clicksEl = document.getElementById('cps-clicks');
+            const scoreEl = document.getElementById('cps-score');
+            const resetBtn = document.getElementById('cps-reset');
+            const durBtns = document.querySelectorAll('#cps-durations button');
 
-            // Setup Three.js Scene
-            const scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x020617);
-            scene.fog = new THREE.FogExp2(0x020617, 0.025);
+            function resetState() {
+                clearInterval(timerInterval);
+                clicks = 0; timeLeft = duration; isRunning = false; isFinished = false;
+                timerEl.textContent = duration.toFixed(1) + 's';
+                clicksEl.textContent = '0'; scoreEl.textContent = '0.0';
+                padText.textContent = 'CLICK TO START';
+                padSub.textContent = `Duration: ${duration} Seconds`;
+                resetBtn.classList.add('hidden');
+            }
 
-            const camera = new THREE.PerspectiveCamera(75, wrapper.clientWidth / wrapper.clientHeight, 0.1, 1000);
-            camera.position.set(0, 1.8, 10);
-
-            const renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
-            wrapper.appendChild(renderer.domElement);
-
-            // Neon Grid Floor & Walls
-            const gridHelper = new THREE.GridHelper(80, 40, 0x00f3ff, 0x004466);
-            scene.add(gridHelper);
-
-            // Ambient & Point Lights
-            scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-            const pLight = new THREE.PointLight(0x00f3ff, 1.5, 50);
-            pLight.position.set(0, 10, 0);
-            scene.add(pLight);
-
-            // Arena Cover Pillars
-            const pillarGeo = new THREE.BoxGeometry(2.5, 5, 2.5);
-            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x061830, emissive: 0x003344, wireframe: false });
-            const pillarPositions = [[-12, -12], [12, -12], [-12, 12], [12, 12], [0, -18], [0, 18]];
-            pillarPositions.forEach(([px, pz]) => {
-                const mesh = new THREE.Mesh(pillarGeo, pillarMat);
-                mesh.position.set(px, 2.5, pz);
-                scene.add(mesh);
+            durBtns.forEach(b => {
+                if (parseInt(b.dataset.sec) === 5) b.classList.add('bg-cyan-400', 'text-slate-950');
+                b.addEventListener('click', () => {
+                    durBtns.forEach(btn => btn.classList.remove('bg-cyan-400', 'text-slate-950'));
+                    b.classList.add('bg-cyan-400', 'text-slate-950');
+                    duration = parseInt(b.dataset.sec);
+                    resetState();
+                });
             });
 
-            // Weapon Viewmodel
-            const gunGeo = new THREE.BoxGeometry(0.15, 0.15, 0.6);
-            const gunMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
-            const gun = new THREE.Mesh(gunGeo, gunMat);
-            gun.position.set(0.3, -0.25, -0.5);
-            camera.add(gun);
-            scene.add(camera);
+            pad.addEventListener('mousedown', () => {
+                if (isFinished) return;
+                if (!isRunning) {
+                    isRunning = true;
+                    const startTime = performance.now();
+                    padText.textContent = 'KEEP CLICKING!';
+                    padSub.textContent = 'OVERDRIVE ENGAGED';
 
-            // Entities: AI Bots & Remote P2P Player
-            let bots = [];
-            let lasers = [];
-            let score = 0;
-            let hp = 100;
+                    timerInterval = setInterval(() => {
+                        const elapsed = (performance.now() - startTime) / 1000;
+                        timeLeft = Math.max(0, duration - elapsed);
+                        timerEl.textContent = timeLeft.toFixed(1) + 's';
+                        if (elapsed > 0) scoreEl.textContent = (clicks / Math.min(elapsed, duration)).toFixed(1);
 
-            function spawnBot() {
-                const geo = new THREE.BoxGeometry(1.4, 2.4, 1.4);
-                const mat = new THREE.MeshStandardMaterial({ color: 0xff0055, emissive: 0x550022 });
-                const mesh = new THREE.Mesh(geo, mat);
-                mesh.position.set((Math.random() - 0.5) * 60, 1.2, (Math.random() - 0.5) * 60);
-                scene.add(mesh);
-                bots.push({ mesh, hp: 2, cooldown: 0 });
-            }
-            for (let i = 0; i < 5; i++) spawnBot();
-
-            // PeerJS Online Multiplayer Integration
-            let peer = null, conn = null, remotePlayerMesh = null;
-            try {
-                peer = new Peer();
-                peer.on('open', (id) => {
-                    const idEl = document.getElementById('my-peer-id');
-                    if (idEl) idEl.textContent = id;
-                });
-                peer.on('connection', (connection) => {
-                    conn = connection;
-                    setupP2PConnection();
-                });
-            } catch (e) {
-                console.warn("PeerJS offline fallback");
-            }
-
-            document.getElementById('join-peer-btn').onclick = () => {
-                const targetId = document.getElementById('join-peer-input').value.trim();
-                if (targetId && peer) {
-                    conn = peer.connect(targetId);
-                    setupP2PConnection();
-                }
-            };
-
-            function setupP2PConnection() {
-                document.getElementById('p2p-status').textContent = "MODE: ONLINE PVP CONNECTED!";
-                showToast("Online Player Connected to Arena!");
-                
-                // Create visual avatar for online friend
-                const geo = new THREE.CylinderGeometry(0.7, 0.7, 2.4, 16);
-                const mat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
-                remotePlayerMesh = new THREE.Mesh(geo, mat);
-                remotePlayerMesh.position.set(0, 1.2, 0);
-                scene.add(remotePlayerMesh);
-
-                conn.on('data', (data) => {
-                    if (data.type === 'move' && remotePlayerMesh) {
-                        remotePlayerMesh.position.set(data.x, 1.2, data.z);
-                    } else if (data.type === 'hit') {
-                        hp = Math.max(0, hp - 20);
-                        hpEl.textContent = hp;
-                        showToast("Hit by Online Player! -20 HP");
-                        if (hp <= 0) {
-                            hp = 100; hpEl.textContent = 100;
-                            camera.position.set((Math.random()-0.5)*30, 1.8, (Math.random()-0.5)*30);
+                        if (timeLeft <= 0) {
+                            clearInterval(timerInterval);
+                            isRunning = false; isFinished = true;
+                            const finalCPS = (clicks / duration).toFixed(2);
+                            scoreEl.textContent = finalCPS;
+                            padText.textContent = `${finalCPS} CPS`;
+                            padSub.textContent = `${clicks} clicks in ${duration}s`;
+                            resetBtn.classList.remove('hidden');
+                            showToast(`Finished! Speed: ${finalCPS} CPS`);
                         }
-                    }
-                });
-            }
-
-            // Controls: PointerLock + WASD
-            let yaw = 0, pitch = 0;
-            let keys = {};
-            const onKeyDown = (e) => keys[e.code] = true;
-            const onKeyUp = (e) => keys[e.code] = false;
-            document.addEventListener('keydown', onKeyDown);
-            document.addEventListener('keyup', onKeyUp);
-
-            wrapper.addEventListener('click', () => {
-                if (document.pointerLockElement !== renderer.domElement) {
-                    renderer.domElement.requestPointerLock();
-                } else {
-                    shootLaser();
+                    }, 50);
                 }
+                clicks++;
+                clicksEl.textContent = clicks;
             });
 
-            const onLockChange = () => {
-                if (document.pointerLockElement === renderer.domElement) {
-                    lockHint.classList.add('hidden');
-                } else {
-                    lockHint.classList.remove('hidden');
-                }
-            };
-            document.addEventListener('pointerlockchange', onLockChange);
-
-            const onMouseMove = (e) => {
-                if (document.pointerLockElement === renderer.domElement) {
-                    yaw -= e.movementX * 0.0025;
-                    pitch -= e.movementY * 0.0025;
-                    pitch = Math.max(-Math.PI / 2.5, Math.min(Math.PI / 2.5, pitch));
-                }
-            };
-            document.addEventListener('mousemove', onMouseMove);
-
-            function shootLaser() {
-                const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-                const laserGeo = new THREE.SphereGeometry(0.15, 8, 8);
-                const laserMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
-                const mesh = new THREE.Mesh(laserGeo, laserMat);
-                mesh.position.copy(camera.position).addScaledVector(dir, 1);
-                scene.add(mesh);
-                lasers.push({ mesh, dir, life: 60 });
-            }
-
-            let animId, frame = 0;
-            function animate() {
-                animId = requestAnimationFrame(animate);
-                frame++;
-
-                // Camera rotation
-                camera.rotation.order = 'YXZ';
-                camera.rotation.y = yaw;
-                camera.rotation.x = pitch;
-
-                // Movement
-                const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-                const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-                const speed = 0.22;
-
-                if (keys['KeyW']) camera.position.addScaledVector(forward, speed);
-                if (keys['KeyS']) camera.position.addScaledVector(forward, -speed);
-                if (keys['KeyA']) camera.position.addScaledVector(right, -speed);
-                if (keys['KeyD']) camera.position.addScaledVector(right, speed);
-
-                // Clamp arena bounds
-                camera.position.x = Math.max(-38, Math.min(38, camera.position.x));
-                camera.position.z = Math.max(-38, Math.min(38, camera.position.z));
-
-                // Broadcast position to P2P friend
-                if (conn && conn.open && frame % 3 === 0) {
-                    conn.send({ type: 'move', x: camera.position.x, z: camera.position.z });
-                }
-
-                // Update Lasers
-                for (let i = lasers.length - 1; i >= 0; i--) {
-                    let l = lasers[i];
-                    l.mesh.position.addScaledVector(l.dir, 1.4);
-                    l.life--;
-
-                    // Check Bot hits
-                    for (let j = bots.length - 1; j >= 0; j--) {
-                        if (l.mesh.position.distanceTo(bots[j].mesh.position) < 1.5) {
-                            bots[j].hp--;
-                            l.life = 0;
-                            if (bots[j].hp <= 0) {
-                                scene.remove(bots[j].mesh);
-                                bots.splice(j, 1);
-                                score++;
-                                scoreEl.textContent = score;
-                                spawnBot();
-                            }
-                            break;
-                        }
-                    }
-
-                    // Check Online P2P Player hit
-                    if (remotePlayerMesh && l.mesh.position.distanceTo(remotePlayerMesh.position) < 1.5) {
-                        l.life = 0;
-                        if (conn && conn.open) conn.send({ type: 'hit' });
-                        score++;
-                        scoreEl.textContent = score;
-                    }
-
-                    if (l.life <= 0) {
-                        scene.remove(l.mesh);
-                        lasers.splice(i, 1);
-                    }
-                }
-
-                // Update AI Bots
-                bots.forEach(b => {
-                    const toPlayer = new THREE.Vector3().subVectors(camera.position, b.mesh.position);
-                    toPlayer.y = 0;
-                    const dist = toPlayer.length();
-                    if (dist > 3) {
-                        toPlayer.normalize();
-                        b.mesh.position.addScaledVector(toPlayer, 0.06);
-                    } else if (frame % 45 === 0) {
-                        hp = Math.max(0, hp - 5);
-                        hpEl.textContent = hp;
-                        if (hp <= 0) {
-                            hp = 100; score = 0;
-                            hpEl.textContent = 100; scoreEl.textContent = 0;
-                            camera.position.set(0, 1.8, 10);
-                        }
-                    }
-                });
-
-                renderer.render(scene, camera);
-            }
-            animate();
-
-            currentCleanup = () => {
-                cancelAnimationFrame(animId);
-                document.removeEventListener('keydown', onKeyDown);
-                document.removeEventListener('keyup', onKeyUp);
-                document.removeEventListener('pointerlockchange', onLockChange);
-                document.removeEventListener('mousemove', onMouseMove);
-                if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
-                if (peer) peer.destroy();
-                renderer.dispose();
-            };
+            resetBtn.addEventListener('click', resetState);
+            currentCleanup = () => clearInterval(timerInterval);
         }
 
         /* ==========================================================================
-           8. GAME 7: CIPHER GUESS (2-Player Secret Number Game + Online P2P)
+           8. GAME 7: CIPHER DUEL (2-Player Secret Number + Online P2P)
            ========================================================================== */
         function initGuessNumber(container, hud, title, desc) {
-            title.textContent = "CIPHER GUESS // 2-PLAYER NUMBER DUEL";
-            desc.textContent = "Player 1 sets a secret number (1-100). Player 2 tries to crack the code!";
+            title.textContent = "CIPHER DUEL // 2-PLAYER NUMBER GAME";
+            desc.textContent = "Player 1 locks a secret number (1-100). Player 2 guesses it!";
 
-            let secretNumber = null;
-            let attempts = 0;
-            let peer = null, conn = null;
+            let secretNumber = null, attempts = 0, peer = null, conn = null;
 
             container.innerHTML = `
                 <div class="w-full max-w-lg space-y-6 text-center">
-                    <!-- Online P2P Sync Box -->
-                    <div class="neon-border bg-slate-900/70 p-3 rounded-xl text-xs space-y-2">
+                    <div class="neon-panel p-3.5 rounded-xl text-xs space-y-2">
                         <div class="flex justify-between items-center">
                             <span class="text-cyan-400 font-bold">ONLINE P2P ID:</span>
-                            <code id="g-peer-id" class="bg-slate-950 px-2 py-1 rounded text-white select-all">Loading...</code>
+                            <div class="flex items-center gap-2">
+                                <code id="g-peer-id" class="bg-slate-950 px-2 py-1 rounded text-cyan-200 font-mono">Loading...</code>
+                                <button id="copy-g-id" class="neon-btn px-2 py-1 rounded text-[11px] font-bold">COPY</button>
+                            </div>
                         </div>
                         <div class="flex gap-2">
-                            <input id="g-join-id" type="text" placeholder="Enter Friend's ID for Online Mode" class="flex-grow bg-slate-950 border border-cyan-500/40 rounded px-2 py-1 text-white outline-none">
-                            <button id="g-join-btn" class="neon-btn px-3 py-1 rounded font-bold">LINK</button>
+                            <input id="g-join-id" type="text" placeholder="Friend's ID for Online Mode" class="flex-grow bg-slate-950 border border-cyan-500/40 rounded-lg px-3 py-1 text-white outline-none">
+                            <button id="g-join-btn" class="neon-btn px-3 py-1 rounded-lg font-bold">LINK</button>
                         </div>
-                        <div id="g-mode-label" class="text-emerald-400 font-bold">LOCAL PASS & PLAY READY</div>
+                        <div id="g-mode-label" class="text-cyan-300 font-bold">● PASS & PLAY OR ONLINE READY</div>
                     </div>
 
-                    <!-- Phase 1: Player 1 Sets Secret Number -->
-                    <div id="guess-setup-phase" class="neon-border bg-slate-900/90 p-6 rounded-2xl space-y-4">
-                        <h3 class="text-xl font-bold neon-text">PLAYER 1: SET SECRET CIPHER</h3>
-                        <p class="text-sm text-cyan-200/80">Choose a secret number between 1 and 100. (Input is hidden from Player 2)</p>
-                        <input id="secret-num-input" type="password" min="1" max="100" placeholder="Enter 1 - 100" class="w-full text-center text-2xl font-bold bg-slate-950 border border-cyan-400 rounded-lg py-3 text-cyan-300 outline-none">
-                        <button id="lock-secret-btn" class="neon-btn w-full py-3 rounded-lg font-bold text-lg">LOCK IN SECRET NUMBER</button>
+                    <div id="guess-setup-phase" class="neon-panel p-6 rounded-2xl space-y-4">
+                        <h3 class="text-xl font-bold text-white">PLAYER 1: SET SECRET CIPHER</h3>
+                        <p class="text-sm text-blue-200/75">Enter a hidden number from 1 to 100.</p>
+                        <input id="secret-num-input" type="password" min="1" max="100" placeholder="1 - 100" class="w-full text-center text-2xl font-bold bg-slate-950 border border-cyan-400/50 rounded-xl py-3 text-cyan-300 outline-none">
+                        <button id="lock-secret-btn" class="neon-btn w-full py-3 rounded-xl font-bold text-lg">LOCK SECRET NUMBER</button>
                     </div>
 
-                    <!-- Phase 2: Player 2 Guesses -->
-                    <div id="guess-play-phase" class="hidden neon-border bg-slate-900/90 p-6 rounded-2xl space-y-4">
-                        <h3 class="text-xl font-bold neon-text">PLAYER 2: CRACK THE CIPHER</h3>
-                        <p id="guess-feedback" class="text-lg font-bold text-amber-300">Enter your first guess (1 - 100)</p>
+                    <div id="guess-play-phase" class="hidden neon-panel p-6 rounded-2xl space-y-4">
+                        <h3 class="text-xl font-bold text-white">PLAYER 2: CRACK THE CIPHER</h3>
+                        <p id="guess-feedback" class="text-lg font-bold text-cyan-300">Enter your guess (1 - 100)</p>
                         <div class="flex gap-2">
-                            <input id="guess-input" type="number" min="1" max="100" placeholder="?" class="w-2/3 text-center text-2xl font-bold bg-slate-950 border border-cyan-400 rounded-lg py-3 text-white outline-none">
-                            <button id="submit-guess-btn" class="neon-btn w-1/3 rounded-lg font-bold text-lg">GUESS</button>
+                            <input id="guess-input" type="number" min="1" max="100" placeholder="?" class="w-2/3 text-center text-2xl font-bold bg-slate-950 border border-cyan-400/50 rounded-xl py-3 text-white outline-none">
+                            <button id="submit-guess-btn" class="neon-btn w-1/3 rounded-xl font-bold text-lg">GUESS</button>
                         </div>
-                        <div class="text-sm text-cyan-400">ATTEMPTS: <span id="guess-attempts" class="font-bold text-white">0</span></div>
+                        <div class="text-sm text-blue-300">ATTEMPTS: <span id="guess-attempts" class="font-bold text-white">0</span></div>
                         <div id="guess-history" class="flex flex-wrap justify-center gap-2 pt-2"></div>
-                        <button id="guess-restart-btn" class="hidden neon-btn w-full py-2 rounded-lg font-bold mt-4">PLAY NEW ROUND</button>
+                        <button id="guess-restart-btn" class="hidden neon-btn w-full py-2.5 rounded-xl font-bold mt-4">NEW ROUND</button>
                     </div>
                 </div>
             `;
@@ -1460,37 +1810,30 @@
             const historyEl = document.getElementById('guess-history');
             const restartBtn = document.getElementById('guess-restart-btn');
 
-            // Initialize PeerJS for remote friend play
             try {
                 peer = new Peer();
                 peer.on('open', id => {
                     const el = document.getElementById('g-peer-id');
                     if (el) el.textContent = id;
+                    document.getElementById('copy-g-id').onclick = () => copyText(id);
                 });
-                peer.on('connection', c => {
-                    conn = c;
-                    bindGuessP2P();
-                });
+                peer.on('connection', c => { conn = c; bindGuessP2P(); });
             } catch (e) {}
 
             document.getElementById('g-join-btn').onclick = () => {
                 const target = document.getElementById('g-join-id').value.trim();
-                if (target && peer) {
-                    conn = peer.connect(target);
-                    bindGuessP2P();
-                }
+                if (target && peer) { conn = peer.connect(target); bindGuessP2P(); }
             };
 
             function bindGuessP2P() {
-                document.getElementById('g-mode-label').textContent = "ONLINE P2P LINKED!";
-                showToast("Connected to Friend!");
+                document.getElementById('g-mode-label').textContent = "● ONLINE FRIEND LINKED!";
+                showToast("Friend connected to Cipher Duel!");
                 conn.on('data', data => {
                     if (data.type === 'set_secret') {
-                        secretNumber = data.num;
-                        attempts = 0;
+                        secretNumber = data.num; attempts = 0;
                         setupPhase.classList.add('hidden');
                         playPhase.classList.remove('hidden');
-                        feedbackEl.textContent = "Remote Player locked a number! Start guessing!";
+                        feedbackEl.textContent = "Opponent locked a number! Start guessing!";
                     }
                 });
             }
@@ -1498,20 +1841,17 @@
             document.getElementById('lock-secret-btn').onclick = () => {
                 const val = parseInt(secretInput.value);
                 if (isNaN(val) || val < 1 || val > 100) {
-                    showToast("Please enter a valid number between 1 and 100!");
+                    showToast("Enter a valid number between 1 and 100!");
                     return;
                 }
-                secretNumber = val;
-                attempts = 0;
-                secretInput.value = '';
-                
+                secretNumber = val; attempts = 0; secretInput.value = '';
                 if (conn && conn.open) {
                     conn.send({ type: 'set_secret', num: secretNumber });
-                    showToast("Secret number sent to your online friend!");
+                    showToast("Cipher sent to online friend!");
                 } else {
                     setupPhase.classList.add('hidden');
                     playPhase.classList.remove('hidden');
-                    showToast("Number locked! Hand device to Player 2.");
+                    showToast("Cipher locked! Pass to Player 2.");
                 }
             };
 
@@ -1520,37 +1860,29 @@
                 const g = parseInt(guessInput.value);
                 if (isNaN(g) || g < 1 || g > 100) return;
 
-                attempts++;
-                attemptsEl.textContent = attempts;
-                guessInput.value = '';
-
+                attempts++; attemptsEl.textContent = attempts; guessInput.value = '';
                 const badge = document.createElement('span');
-                badge.className = 'px-2 py-1 rounded text-xs font-bold border border-cyan-500/40 bg-slate-950';
+                badge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold border border-cyan-500/30 bg-slate-950';
 
                 if (g === secretNumber) {
-                    feedbackEl.innerHTML = `<span class="text-emerald-400 text-2xl">ACCESS GRANTED! (${g})</span>`;
-                    badge.textContent = `${g} ✔`;
-                    badge.classList.add('text-emerald-400');
+                    feedbackEl.innerHTML = `<span class="text-cyan-300 text-2xl">CIPHER CRACKED! (${g})</span>`;
+                    badge.textContent = `${g} ✔`; badge.classList.add('text-cyan-300');
                     restartBtn.classList.remove('hidden');
-                    showToast(`Cipher cracked in ${attempts} attempts!`);
+                    showToast(`Cracked in ${attempts} attempts!`);
                 } else if (g < secretNumber) {
-                    feedbackEl.textContent = `▲ TOO LOW! Try higher than ${g}`;
+                    feedbackEl.textContent = `▲ TOO LOW! Higher than ${g}`;
                     badge.textContent = `${g} ▲`;
                 } else {
-                    feedbackEl.textContent = `▼ TOO HIGH! Try lower than ${g}`;
+                    feedbackEl.textContent = `▼ TOO HIGH! Lower than ${g}`;
                     badge.textContent = `${g} ▼`;
                 }
                 historyEl.appendChild(badge);
             };
 
             restartBtn.onclick = () => {
-                secretNumber = null;
-                attempts = 0;
-                attemptsEl.textContent = '0';
-                historyEl.innerHTML = '';
-                restartBtn.classList.add('hidden');
-                playPhase.classList.add('hidden');
-                setupPhase.classList.remove('hidden');
+                secretNumber = null; attempts = 0; attemptsEl.textContent = '0';
+                historyEl.innerHTML = ''; restartBtn.classList.add('hidden');
+                playPhase.classList.add('hidden'); setupPhase.classList.remove('hidden');
             };
 
             currentCleanup = () => { if (peer) peer.destroy(); };
