@@ -148,19 +148,78 @@
                 </div>
             </div>
             
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 flex-wrap">
                 <button id="home-btn" onclick="showHub()" class="hidden neon-btn px-4 py-2 rounded-lg font-bold tracking-wider text-sm">
                     ← ARCADE LOBBY
                 </button>
-                <div class="text-right hidden sm:block">
-                    <span class="text-[10px] text-blue-300/60 tracking-widest block">NETWORK ENGINE</span>
-                    <span class="text-xs text-cyan-300 font-bold flex items-center gap-1.5 justify-end">
-                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> P2P & BOTS ONLINE
-                    </span>
+                <button id="friends-btn" onclick="toggleModal('friends-modal')" class="neon-btn px-3 py-2 rounded-lg font-bold tracking-wider text-xs">
+                    FRIENDS (<span id="friends-count">0</span>)
+                </button>
+                <button id="admin-btn" onclick="toggleModal('admin-modal')" class="hidden neon-btn px-3 py-2 rounded-lg font-bold tracking-wider text-xs border-amber-400 text-amber-300">
+                    ⚡ ADMIN PANEL
+                </button>
+                <div id="account-badge" onclick="toggleModal('account-modal')" class="cursor-pointer bg-slate-900/90 border border-cyan-500/40 px-3 py-1.5 rounded-lg text-xs font-bold text-cyan-200 hover:border-cyan-300 transition">
+                    ACCOUNT: <span id="nav-username" class="text-white">Guest</span>
                 </div>
             </div>
         </div>
     </header>
+
+    <!-- Account Login / Register Modal -->
+    <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="neon-panel rounded-2xl p-6 max-w-md w-full space-y-4">
+            <div class="flex justify-between items-center border-b border-cyan-500/20 pb-3">
+                <h3 class="text-xl font-black neon-title">PLAYER ACCOUNT</h3>
+                <button onclick="toggleModal('account-modal')" class="text-cyan-300 font-bold text-lg">✕</button>
+            </div>
+            <p class="text-xs text-blue-200/75">Sign in with a username. Logging in as <span class="text-amber-300 font-bold">oriwerdi</span> unlocks the Admin Panel.</p>
+            <input id="acc-username-input" type="text" placeholder="Enter Username (e.g. oriwerdi)" class="w-full bg-slate-950 border border-cyan-500/40 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400">
+            <input id="acc-pass-input" type="password" placeholder="Passcode (Optional)" class="w-full bg-slate-950 border border-cyan-500/40 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400">
+            <div class="flex gap-3">
+                <button onclick="loginAccount()" class="neon-btn flex-1 py-2.5 rounded-xl font-bold text-sm">SAVE & LOGIN</button>
+                <button onclick="logoutAccount()" class="neon-btn px-4 py-2.5 rounded-xl font-bold text-sm">GUEST</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Friends & Online Roster Modal -->
+    <div id="friends-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="neon-panel rounded-2xl p-6 max-w-md w-full space-y-4">
+            <div class="flex justify-between items-center border-b border-cyan-500/20 pb-3">
+                <h3 class="text-xl font-black neon-title">FRIENDS & ONLINE ROSTER</h3>
+                <button onclick="toggleModal('friends-modal')" class="text-cyan-300 font-bold text-lg">✕</button>
+            </div>
+            <div class="flex gap-2">
+                <input id="add-friend-input" type="text" placeholder="Friend's Username or Peer ID" class="flex-grow bg-slate-950 border border-cyan-500/40 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                <button onclick="addFriend()" class="neon-btn px-4 py-2 rounded-xl font-bold text-xs">ADD</button>
+            </div>
+            <div id="friends-list" class="space-y-2 max-h-48 overflow-y-auto text-sm"></div>
+            <div class="border-t border-cyan-500/20 pt-3">
+                <div class="text-xs font-bold text-cyan-400 mb-2">ACTIVE PEER / MATCH LINKS</div>
+                <div id="online-roster-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs text-blue-200/80"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal (oriwerdi) -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="neon-panel rounded-2xl p-6 max-w-lg w-full space-y-4 border-amber-400/50">
+            <div class="flex justify-between items-center border-b border-amber-400/30 pb-3">
+                <h3 class="text-xl font-black text-amber-300">⚡ ORIWERDI ADMIN PANEL</h3>
+                <button onclick="toggleModal('admin-modal')" class="text-amber-300 font-bold text-lg">✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <button onclick="adminAction('godmode')" class="neon-btn p-3 rounded-xl font-bold text-amber-200 border-amber-400/40">MAX SHIELD & BOOST</button>
+                <button onclick="adminAction('clearbots')" class="neon-btn p-3 rounded-xl font-bold text-amber-200 border-amber-400/40">WIPE ALL BOTS</button>
+                <button onclick="adminAction('spawnorbs')" class="neon-btn p-3 rounded-xl font-bold text-amber-200 border-amber-400/40">+25 CAR ORBS & SCORE</button>
+                <button onclick="adminAction('resetcar')" class="neon-btn p-3 rounded-xl font-bold text-amber-200 border-amber-400/40">RESET CAR & CAMERA</button>
+            </div>
+            <div class="flex gap-2">
+                <input id="admin-broadcast-input" type="text" placeholder="Broadcast system notice..." class="flex-grow bg-slate-950 border border-amber-400/40 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                <button onclick="adminBroadcast()" class="neon-btn px-4 py-2 rounded-xl font-bold text-xs text-amber-200 border-amber-400/50">SEND</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Main Content Area -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
@@ -297,8 +356,142 @@
 
     <script>
         /* ==========================================================================
-           1. GLOBAL UTILITIES & REFINED MOUSE PARTICLE TRAIL
+           1. GLOBAL UTILITIES, ACCOUNT SYSTEM, FRIENDS & REFINED MOUSE PARTICLE TRAIL
            ========================================================================== */
+        const sessionState = {
+            username: 'Guest',
+            isAdmin: false,
+            friends: [],
+            onlinePeers: [],
+            adminHooks: {}
+        };
+
+        function toggleModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('hidden');
+            if (id === 'friends-modal') renderFriendsAndRoster();
+        }
+
+        function updateAccountUI() {
+            document.getElementById('nav-username').textContent = sessionState.username;
+            const adminBtn = document.getElementById('admin-btn');
+            if (sessionState.isAdmin) {
+                adminBtn.classList.remove('hidden');
+            } else {
+                adminBtn.classList.add('hidden');
+                document.getElementById('admin-modal').classList.add('hidden');
+            }
+        }
+
+        function loginAccount() {
+            const raw = document.getElementById('acc-username-input').value.trim();
+            if (!raw) {
+                showToast("Please enter a username!");
+                return;
+            }
+            sessionState.username = raw;
+            sessionState.isAdmin = (raw.toLowerCase() === 'oriwerdi');
+            updateAccountUI();
+            toggleModal('account-modal');
+            if (sessionState.isAdmin) {
+                showToast("Welcome back, oriwerdi! Admin Panel unlocked.");
+            } else {
+                showToast(`Signed in as ${sessionState.username}`);
+            }
+        }
+
+        function logoutAccount() {
+            sessionState.username = 'Guest';
+            sessionState.isAdmin = false;
+            updateAccountUI();
+            toggleModal('account-modal');
+            showToast("Switched to Guest account");
+        }
+
+        function addFriend() {
+            const input = document.getElementById('add-friend-input');
+            const name = input.value.trim();
+            if (!name) return;
+            if (!sessionState.friends.includes(name)) {
+                sessionState.friends.push(name);
+                document.getElementById('friends-count').textContent = sessionState.friends.length;
+                renderFriendsAndRoster();
+                showToast(`Added ${name} to Friends`);
+            }
+            input.value = '';
+        }
+
+        function registerOnlinePeer(peerId, gameTag) {
+            if (!peerId) return;
+            sessionState.onlinePeers = sessionState.onlinePeers.filter(p => p.id !== peerId);
+            sessionState.onlinePeers.push({ id: peerId, game: gameTag, user: sessionState.username });
+        }
+
+        function renderFriendsAndRoster() {
+            const fList = document.getElementById('friends-list');
+            const rList = document.getElementById('online-roster-list');
+            if (sessionState.friends.length === 0) {
+                fList.innerHTML = `<div class="text-blue-300/60 text-xs">No friends added yet. Add a friend above!</div>`;
+            } else {
+                fList.innerHTML = sessionState.friends.map((f, idx) => `
+                    <div class="flex justify-between items-center bg-slate-950/90 border border-cyan-500/25 px-3 py-2 rounded-xl">
+                        <span class="font-bold text-cyan-200">● ${f}</span>
+                        <div class="flex gap-2">
+                            <button onclick="quickInviteFriend('${f}')" class="neon-btn px-2.5 py-1 rounded text-[11px] font-bold">CONNECT</button>
+                            <button onclick="removeFriend(${idx})" class="text-rose-400 text-xs font-bold px-1">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            if (sessionState.onlinePeers.length === 0) {
+                rList.innerHTML = `<div class="text-blue-300/50">No active peer IDs registered in this session yet.</div>`;
+            } else {
+                rList.innerHTML = sessionState.onlinePeers.map(p => `
+                    <div class="flex justify-between items-center bg-slate-950/70 border border-cyan-500/15 px-3 py-1.5 rounded-lg">
+                        <span><strong class="text-cyan-300">${p.user}</strong> (${p.game}): <code class="text-blue-200">${p.id}</code></span>
+                        <button onclick="copyText('${p.id}')" class="text-cyan-300 underline text-[11px]">COPY</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeFriend(idx) {
+            sessionState.friends.splice(idx, 1);
+            document.getElementById('friends-count').textContent = sessionState.friends.length;
+            renderFriendsAndRoster();
+        }
+
+        function quickInviteFriend(friendName) {
+            const fpsInput = document.getElementById('join-peer-input');
+            const carInput = document.getElementById('car-join-input');
+            const guessInput = document.getElementById('g-join-id');
+            if (fpsInput) fpsInput.value = friendName;
+            if (carInput) carInput.value = friendName;
+            if (guessInput) guessInput.value = friendName;
+            toggleModal('friends-modal');
+            showToast(`Target set to ${friendName}. Click Join/Link to connect!`);
+        }
+
+        function adminAction(type) {
+            if (!sessionState.isAdmin) return;
+            if (sessionState.adminHooks[type]) {
+                sessionState.adminHooks[type]();
+            } else {
+                showToast(`Admin command [${type}] executed.`);
+            }
+        }
+
+        function adminBroadcast() {
+            if (!sessionState.isAdmin) return;
+            const input = document.getElementById('admin-broadcast-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+            showToast(`[ADMIN ${sessionState.username}]: ${msg}`);
+            input.value = '';
+        }
+
         const pCanvas = document.getElementById('particle-canvas');
         const pCtx = pCanvas.getContext('2d');
         let particles = [];
@@ -382,6 +575,7 @@
                 currentCleanup();
                 currentCleanup = null;
             }
+            sessionState.adminHooks = {};
             document.getElementById('hub-view').classList.remove('hidden');
             document.getElementById('game-stage').classList.add('hidden');
             document.getElementById('home-btn').classList.add('hidden');
@@ -394,6 +588,7 @@
                 currentCleanup();
                 currentCleanup = null;
             }
+            sessionState.adminHooks = {};
             document.getElementById('hub-view').classList.add('hidden');
             document.getElementById('game-stage').classList.remove('hidden');
             document.getElementById('home-btn').classList.remove('hidden');
@@ -589,6 +784,21 @@
                 scene.add(mesh);
                 bots.push({ mesh, hp: 3, shootTimer: Math.random() * 100, strafeDir: Math.random() > 0.5 ? 1 : -1 });
             }
+
+            let matchCreatedOrJoined = false;
+            let botsEnabled = true;
+
+            function setMatchMode(noBots) {
+                matchCreatedOrJoined = true;
+                botsEnabled = !noBots;
+                if (noBots) {
+                    bots.forEach(b => scene.remove(b.mesh));
+                    bots = [];
+                    document.getElementById('p2p-status').textContent = "● ONLINE MATCH (NO BOTS)";
+                    showToast("Match mode active: Bots disabled for real players.");
+                }
+            }
+
             for (let i = 0; i < 6; i++) spawnBot();
 
             function spawnExplosion(pos, colorHex) {
@@ -608,16 +818,22 @@
             }
 
             // PeerJS Online Multiplayer
-            let peer = null, conn = null, remotePlayerMesh = null;
+            let peer = null, conn = null, remotePlayerMesh = null, remoteLabelEl = null;
+            const remoteLabel = document.createElement('div');
+            remoteLabel.className = 'hidden absolute top-3 right-3 bg-slate-950/85 border border-cyan-400/50 text-cyan-200 px-3 py-1 rounded-lg text-xs font-bold pointer-events-none';
+            wrapper.appendChild(remoteLabel);
+
             try {
                 peer = new Peer();
                 peer.on('open', (id) => {
                     const idEl = document.getElementById('my-peer-id');
                     if (idEl) idEl.textContent = id;
+                    registerOnlinePeer(id, '3D FPS');
                     document.getElementById('copy-fps-id').onclick = () => copyText(id);
                 });
                 peer.on('connection', (connection) => {
                     conn = connection;
+                    setMatchMode(true);
                     setupP2P();
                 });
             } catch (e) {}
@@ -625,19 +841,30 @@
             document.getElementById('join-peer-btn').onclick = () => {
                 const targetId = document.getElementById('join-peer-input').value.trim();
                 if (targetId && peer) {
+                    setMatchMode(true);
                     conn = peer.connect(targetId);
                     setupP2P();
                 }
             };
 
             function setupP2P() {
-                document.getElementById('p2p-status').textContent = "● ONLINE PVP LINKED!";
+                document.getElementById('p2p-status').textContent = "● ONLINE PVP LINKED (NO BOTS)";
                 showToast("Opponent joined the 3D Arena!");
-                remotePlayerMesh = createBotMesh(0x00e5ff);
-                scene.add(remotePlayerMesh);
+                if (!remotePlayerMesh) {
+                    remotePlayerMesh = createBotMesh(0x00e5ff);
+                    scene.add(remotePlayerMesh);
+                }
+                remoteLabel.classList.remove('hidden');
+                remoteLabel.textContent = "ONLINE PLAYER: CONNECTED";
+
+                conn.on('open', () => {
+                    conn.send({ type: 'hello', user: sessionState.username });
+                });
 
                 conn.on('data', (data) => {
-                    if (data.type === 'sync' && remotePlayerMesh) {
+                    if (data.type === 'hello' && data.user) {
+                        remoteLabel.textContent = `ONLINE PLAYER: ${data.user}`;
+                    } else if (data.type === 'sync' && remotePlayerMesh) {
                         remotePlayerMesh.position.set(data.x, data.y - 2, data.z);
                         remotePlayerMesh.rotation.y = data.yaw;
                     } else if (data.type === 'hit') {
@@ -645,6 +872,19 @@
                     }
                 });
             }
+
+            sessionState.adminHooks.godmode = () => {
+                hp = 999;
+                hpEl.textContent = hp;
+                showToast("Admin Shield set to 999!");
+            };
+            sessionState.adminHooks.clearbots = () => {
+                setMatchMode(true);
+            };
+            sessionState.adminHooks.resetcar = () => {
+                camera.position.set(0, 2, 18);
+                showToast("Admin reset player position.");
+            };
 
             function takeDamage(amount, reason) {
                 hp = Math.max(0, hp - amount);
@@ -776,7 +1016,7 @@
                                 bots.splice(j, 1);
                                 score++;
                                 scoreEl.textContent = score;
-                                spawnBot();
+                                if (botsEnabled && !matchCreatedOrJoined) spawnBot();
                             }
                             break;
                         }
@@ -801,34 +1041,36 @@
                 }
 
                 // Update Bots (AI Movement + Firing back!)
-                bots.forEach(b => {
-                    const toPlayer = new THREE.Vector3().subVectors(camera.position, b.mesh.position);
-                    toPlayer.y = 0;
-                    const dist = toPlayer.length();
-                    b.mesh.lookAt(camera.position.x, 0, camera.position.z);
+                if (botsEnabled) {
+                    bots.forEach(b => {
+                        const toPlayer = new THREE.Vector3().subVectors(camera.position, b.mesh.position);
+                        toPlayer.y = 0;
+                        const dist = toPlayer.length();
+                        b.mesh.lookAt(camera.position.x, 0, camera.position.z);
 
-                    if (dist > 10) {
-                        toPlayer.normalize();
-                        b.mesh.position.addScaledVector(toPlayer, 0.075);
-                    } else {
-                        // Strafe tactically
-                        const strafe = new THREE.Vector3(-toPlayer.z, 0, toPlayer.x).normalize();
-                        b.mesh.position.addScaledVector(strafe, 0.05 * b.strafeDir);
-                    }
+                        if (dist > 10) {
+                            toPlayer.normalize();
+                            b.mesh.position.addScaledVector(toPlayer, 0.075);
+                        } else {
+                            // Strafe tactically
+                            const strafe = new THREE.Vector3(-toPlayer.z, 0, toPlayer.x).normalize();
+                            b.mesh.position.addScaledVector(strafe, 0.05 * b.strafeDir);
+                        }
 
-                    b.shootTimer++;
-                    if (b.shootTimer > 110 && dist < 38) {
-                        b.shootTimer = 0;
-                        const aimDir = new THREE.Vector3().subVectors(camera.position, b.mesh.position.clone().add(new THREE.Vector3(0, 1.6, 0))).normalize();
-                        const eBolt = new THREE.Mesh(
-                            new THREE.SphereGeometry(0.16, 6, 6),
-                            new THREE.MeshBasicMaterial({ color: 0xff2a6d })
-                        );
-                        eBolt.position.copy(b.mesh.position).add(new THREE.Vector3(0, 1.6, 0));
-                        scene.add(eBolt);
-                        enemyLasers.push({ mesh: eBolt, dir: aimDir, life: 90 });
-                    }
-                });
+                        b.shootTimer++;
+                        if (b.shootTimer > 110 && dist < 38) {
+                            b.shootTimer = 0;
+                            const aimDir = new THREE.Vector3().subVectors(camera.position, b.mesh.position.clone().add(new THREE.Vector3(0, 1.6, 0))).normalize();
+                            const eBolt = new THREE.Mesh(
+                                new THREE.SphereGeometry(0.16, 6, 6),
+                                new THREE.MeshBasicMaterial({ color: 0xff2a6d })
+                            );
+                            eBolt.position.copy(b.mesh.position).add(new THREE.Vector3(0, 1.6, 0));
+                            scene.add(eBolt);
+                            enemyLasers.push({ mesh: eBolt, dir: aimDir, life: 90 });
+                        }
+                    });
+                }
 
                 // Update Enemy Lasers
                 for (let i = enemyLasers.length - 1; i >= 0; i--) {
@@ -875,11 +1117,11 @@
         }
 
         /* ==========================================================================
-           3. GAME 2: NEON HORIZON 3D (3D Car Simulator + AI Cars + Online P2P!)
+           3. GAME 2: NEON HORIZON 3D (Blackout Top-Strip Vision + 3D Car + P2P)
            ========================================================================== */
         function initCar3D(container, hud, title, desc) {
-            title.textContent = "NEON HORIZON 3D // MULTIPLAYER CAR SIM";
-            desc.textContent = "WASD / Arrows to Drive • SPACE to Handbrake Drift • Hit Ramps & Collect Energy Orbs!";
+            title.textContent = "NEON HORIZON 3D // TOP-VISION BLACKOUT";
+            desc.textContent = "Whole screen is black except the top strip! WASD/Arrows Drive • SPACE Drift • R Reset";
             
             hud.innerHTML = `
                 <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1 rounded-lg border border-cyan-500/30">
@@ -906,12 +1148,22 @@
                             <input id="car-join-input" type="text" placeholder="Friend's Driver ID" class="bg-slate-950 border border-cyan-500/40 rounded-lg px-3 py-1 text-white outline-none focus:border-cyan-400">
                             <button id="car-join-btn" class="neon-btn px-3 py-1 rounded-lg font-bold">JOIN SESSION</button>
                         </div>
-                        <div id="car-p2p-status" class="text-cyan-300 font-bold">● AI TRAFFIC + ONLINE READY</div>
+                        <div id="car-p2p-status" class="text-cyan-300 font-bold">● TOP-VISION BLACKOUT ACTIVE</div>
                     </div>
 
-                    <div id="car3d-wrapper" class="relative w-full max-w-5xl h-[520px] rounded-2xl overflow-hidden border border-cyan-400/50 shadow-2xl shadow-cyan-500/10">
-                        <div class="absolute bottom-3 left-3 bg-slate-950/75 backdrop-blur-md px-3 py-1.5 rounded-lg border border-cyan-500/30 text-xs text-cyan-200 pointer-events-none">
-                            WASD / Arrows: Drive • SPACE: Drift • R: Reset Car
+                    <div id="car3d-wrapper" class="relative w-full max-w-5xl h-[520px] rounded-2xl overflow-hidden border border-cyan-400/50 shadow-2xl shadow-cyan-500/10 bg-black">
+                        <!-- Blackout mask leaving only the top strip visible -->
+                        <div id="car-blackout-overlay" class="absolute inset-0 pointer-events-none z-10 flex flex-col">
+                            <div class="h-[20%] w-full border-b border-cyan-400/40 bg-transparent"></div>
+                            <div class="flex-1 w-full bg-black flex items-center justify-center">
+                                <div class="text-center space-y-1 px-4">
+                                    <div class="text-xs font-bold tracking-[0.25em] text-cyan-400/80">BLIND DRIVE PROTOCOL</div>
+                                    <div class="text-sm text-blue-200/60">Look only at the top strip to see the road, traffic & other players!</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="car-online-tag" class="hidden absolute top-2 right-3 z-20 bg-slate-950/90 border border-cyan-400/50 text-cyan-200 px-2.5 py-0.5 rounded text-[11px] font-bold pointer-events-none">
+                            ONLINE DRIVER LINKED
                         </div>
                     </div>
                 </div>
@@ -920,6 +1172,7 @@
             const wrapper = document.getElementById('car3d-wrapper');
             const speedEl = document.getElementById('car3d-speed');
             const scoreEl = document.getElementById('car3d-score');
+            const onlineTag = document.getElementById('car-online-tag');
 
             // Three.js Setup
             const scene = new THREE.Scene();
@@ -930,6 +1183,14 @@
             const renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
             wrapper.appendChild(renderer.domElement);
+
+            const handleResize = () => {
+                if (!wrapper) return;
+                camera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+            };
+            window.addEventListener('resize', handleResize);
 
             // Neon Highway / Open City Floor
             const floor = new THREE.Mesh(
@@ -949,12 +1210,12 @@
             sunLight.position.set(30, 60, 30);
             scene.add(sunLight);
 
-            // Neon Skyscrapers & Stunt Ramps
+            // Neon Skyscrapers
             const buildings = [];
             for (let i = 0; i < 28; i++) {
                 const bx = (Math.random() - 0.5) * 240;
                 const bz = (Math.random() - 0.5) * 240;
-                if (Math.abs(bx) < 25 && Math.abs(bz) < 25) continue; // Keep spawn clear
+                if (Math.abs(bx) < 25 && Math.abs(bz) < 25) continue;
                 const bh = 10 + Math.random() * 28;
                 const bGeo = new THREE.BoxGeometry(8, bh, 8);
                 const bMat = new THREE.MeshStandardMaterial({ color: 0x081226, metalness: 0.8, roughness: 0.2 });
@@ -974,7 +1235,6 @@
             function createCarMesh(neonColor) {
                 const carGroup = new THREE.Group();
 
-                // Lower Chassis
                 const chassis = new THREE.Mesh(
                     new THREE.BoxGeometry(2.1, 0.65, 4.4),
                     new THREE.MeshStandardMaterial({ color: 0x091326, metalness: 0.85, roughness: 0.2 })
@@ -982,7 +1242,6 @@
                 chassis.position.y = 0.65;
                 carGroup.add(chassis);
 
-                // Neon Chassis Trim
                 const trim = new THREE.LineSegments(
                     new THREE.EdgesGeometry(new THREE.BoxGeometry(2.12, 0.66, 4.42)),
                     new THREE.LineBasicMaterial({ color: neonColor })
@@ -990,7 +1249,6 @@
                 trim.position.y = 0.65;
                 carGroup.add(trim);
 
-                // Cabin Canopy
                 const cabin = new THREE.Mesh(
                     new THREE.BoxGeometry(1.6, 0.55, 2.1),
                     new THREE.MeshStandardMaterial({ color: 0x020617, metalness: 0.9, roughness: 0.1 })
@@ -998,7 +1256,6 @@
                 cabin.position.set(0, 1.2, -0.2);
                 carGroup.add(cabin);
 
-                // Rear Spoiler
                 const wing = new THREE.Mesh(
                     new THREE.BoxGeometry(2.1, 0.1, 0.45),
                     new THREE.MeshBasicMaterial({ color: neonColor })
@@ -1006,7 +1263,6 @@
                 wing.position.set(0, 1.25, 1.95);
                 carGroup.add(wing);
 
-                // Headlights & Taillights
                 const headL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.15, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
                 headL.position.set(-0.65, 0.65, -2.21);
                 const headR = headL.clone();
@@ -1016,7 +1272,6 @@
                 tailBar.position.set(0, 0.72, 2.21);
                 carGroup.add(headL, headR, tailBar);
 
-                // 4 Glowing Wheels
                 const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.35, 16);
                 wheelGeo.rotateZ(Math.PI / 2);
                 const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
@@ -1033,8 +1288,9 @@
             const playerCar = createCarMesh(0x00e5ff);
             scene.add(playerCar);
 
-            // AI Traffic / Racer Bots
+            // AI Traffic Cars (disabled automatically if user starts/joins an online match)
             let aiCars = [];
+            let aiCarsActive = true;
             for (let i = 0; i < 5; i++) {
                 const aiMesh = createCarMesh(0x7c4dff);
                 const radius = 35 + i * 16;
@@ -1042,6 +1298,12 @@
                 aiMesh.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
                 scene.add(aiMesh);
                 aiCars.push({ mesh: aiMesh, radius, angle, speed: 0.008 + Math.random() * 0.006 });
+            }
+
+            function disableAICarsForMatch() {
+                aiCarsActive = false;
+                aiCars.forEach(ai => scene.remove(ai.mesh));
+                aiCars = [];
             }
 
             // Collectible Energy Orbs
@@ -1065,10 +1327,12 @@
                 peer.on('open', (id) => {
                     const el = document.getElementById('car-peer-id');
                     if (el) el.textContent = id;
+                    registerOnlinePeer(id, '3D CAR');
                     document.getElementById('copy-car-id').onclick = () => copyText(id);
                 });
                 peer.on('connection', (connection) => {
                     conn = connection;
+                    disableAICarsForMatch();
                     setupCarP2P();
                 });
             } catch (e) {}
@@ -1076,24 +1340,49 @@
             document.getElementById('car-join-btn').onclick = () => {
                 const targetId = document.getElementById('car-join-input').value.trim();
                 if (targetId && peer) {
+                    disableAICarsForMatch();
                     conn = peer.connect(targetId);
                     setupCarP2P();
                 }
             };
 
             function setupCarP2P() {
-                document.getElementById('car-p2p-status').textContent = "● MULTIPLAYER DRIVER ONLINE!";
-                showToast("Friend's 3D Supercar spawned in city!");
-                remoteCarMesh = createCarMesh(0x00ff88);
-                scene.add(remoteCarMesh);
+                document.getElementById('car-p2p-status').textContent = "● MULTIPLAYER DRIVER ONLINE (NO BOTS)";
+                showToast("Friend's 3D Supercar spawned! Bots removed for match.");
+                if (!remoteCarMesh) {
+                    remoteCarMesh = createCarMesh(0x00ff88);
+                    scene.add(remoteCarMesh);
+                }
+                onlineTag.classList.remove('hidden');
+
+                conn.on('open', () => {
+                    conn.send({ type: 'hello', user: sessionState.username });
+                });
 
                 conn.on('data', (data) => {
-                    if (data.type === 'car_sync' && remoteCarMesh) {
+                    if (data.type === 'hello' && data.user) {
+                        onlineTag.textContent = `DRIVER: ${data.user}`;
+                    } else if (data.type === 'car_sync' && remoteCarMesh) {
                         remoteCarMesh.position.set(data.x, 0, data.z);
                         remoteCarMesh.rotation.y = data.heading;
                     }
                 });
             }
+
+            sessionState.adminHooks.clearbots = () => {
+                disableAICarsForMatch();
+                showToast("Admin removed all traffic bots.");
+            };
+            sessionState.adminHooks.spawnorbs = () => {
+                score += 25;
+                scoreEl.textContent = score;
+                for (let i = 0; i < 10; i++) spawnOrb();
+                showToast("Admin granted +25 Orbs & spawned extra orbs!");
+            };
+            sessionState.adminHooks.resetcar = () => {
+                carState = { x: 0, z: 0, vx: 0, vz: 0, heading: 0 };
+                showToast("Admin reset car position.");
+            };
 
             // Car Physics State
             let carState = { x: 0, z: 0, vx: 0, vz: 0, heading: 0 };
@@ -1144,11 +1433,9 @@
                 carState.x += carState.vx;
                 carState.z += carState.vz;
 
-                // Arena bounds bounce
                 if (Math.abs(carState.x) > 145) { carState.x = Math.sign(carState.x) * 145; carState.vx *= -0.5; }
                 if (Math.abs(carState.z) > 145) { carState.z = Math.sign(carState.z) * 145; carState.vz *= -0.5; }
 
-                // Building collision
                 for (let b of buildings) {
                     const dx = carState.x - b.x;
                     const dz = carState.z - b.z;
@@ -1165,38 +1452,36 @@
 
                 playerCar.position.set(carState.x, 0, carState.z);
                 playerCar.rotation.y = carState.heading;
-                // Subtle body roll when turning
                 const steerRoll = (keys['KeyA'] || keys['ArrowLeft'] ? -0.05 : 0) + (keys['KeyD'] || keys['ArrowRight'] ? 0.05 : 0);
                 playerCar.rotation.z = steerRoll * Math.min(1, speed);
 
                 speedEl.textContent = Math.round(speed * 180);
 
-                // Smooth Chase Camera
+                // Chase camera framed so the top vision strip shows forward horizon & cars
                 const camOffset = new THREE.Vector3(
                     Math.sin(carState.heading) * 9.5,
-                    4.2,
+                    3.6,
                     Math.cos(carState.heading) * 9.5
                 );
                 const targetCamPos = playerCar.position.clone().add(camOffset);
-                camera.position.lerp(targetCamPos, 0.12);
-                camera.lookAt(playerCar.position.x - Math.sin(carState.heading) * 5, 1.2, playerCar.position.z - Math.cos(carState.heading) * 5);
+                camera.position.lerp(targetCamPos, 0.14);
+                camera.lookAt(playerCar.position.x - Math.sin(carState.heading) * 7, 2.2, playerCar.position.z - Math.cos(carState.heading) * 7);
 
-                // Sync to P2P Friend
                 if (conn && conn.open && frame % 2 === 0) {
                     conn.send({ type: 'car_sync', x: carState.x, z: carState.z, heading: carState.heading });
                 }
 
-                // Update AI Traffic Cars
-                aiCars.forEach(ai => {
-                    ai.angle += ai.speed;
-                    const nx = Math.cos(ai.angle) * ai.radius;
-                    const nz = Math.sin(ai.angle) * ai.radius;
-                    ai.mesh.lookAt(nx, 0, nz);
-                    ai.mesh.rotateY(Math.PI); // Align front
-                    ai.mesh.position.set(nx, 0, nz);
-                });
+                if (aiCarsActive) {
+                    aiCars.forEach(ai => {
+                        ai.angle += ai.speed;
+                        const nx = Math.cos(ai.angle) * ai.radius;
+                        const nz = Math.sin(ai.angle) * ai.radius;
+                        ai.mesh.lookAt(nx, 0, nz);
+                        ai.mesh.rotateY(Math.PI);
+                        ai.mesh.position.set(nx, 0, nz);
+                    });
+                }
 
-                // Orb Collection
                 for (let i = orbs.length - 1; i >= 0; i--) {
                     orbs[i].rotation.y += 0.04;
                     if (playerCar.position.distanceTo(orbs[i].position) < 3.5) {
@@ -1214,6 +1499,7 @@
 
             currentCleanup = () => {
                 cancelAnimationFrame(animId);
+                window.removeEventListener('resize', handleResize);
                 document.removeEventListener('keydown', onKeyDown);
                 document.removeEventListener('keyup', onKeyUp);
                 if (peer) peer.destroy();
@@ -1381,6 +1667,8 @@
                 cancelAnimationFrame(animId);
                 document.removeEventListener('keydown', keyDown);
                 document.removeEventListener('keyup', keyUp);
+                canvas.removeEventListener('mousemove', mouseMove);
+                canvas.removeEventListener('mousedown', mouseDown);
             };
         }
 
@@ -1575,6 +1863,7 @@
             function jump() {
                 if (gameOver) {
                     obstacles = []; score = 0; speed = 6.5; gameOver = false; dino.y = 220; dino.vy = 0;
+                    scoreEl.textContent = '0';
                     return;
                 }
                 if (dino.grounded) { dino.vy = -13.2; dino.grounded = false; }
@@ -1584,9 +1873,10 @@
                 if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
                 if (e.code === 'ArrowDown' && !dino.grounded) { e.preventDefault(); dino.vy += 4; }
             }
+            const onTouchJump = (e) => { e.preventDefault(); jump(); };
             document.addEventListener('keydown', handleKey);
             canvas.addEventListener('mousedown', jump);
-            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); jump(); });
+            canvas.addEventListener('touchstart', onTouchJump);
 
             let animId;
             function loop() {
@@ -1647,6 +1937,8 @@
             currentCleanup = () => {
                 cancelAnimationFrame(animId);
                 document.removeEventListener('keydown', handleKey);
+                canvas.removeEventListener('mousedown', jump);
+                canvas.removeEventListener('touchstart', onTouchJump);
             };
         }
 
@@ -1815,6 +2107,7 @@
                 peer.on('open', id => {
                     const el = document.getElementById('g-peer-id');
                     if (el) el.textContent = id;
+                    registerOnlinePeer(id, 'CIPHER DUEL');
                     document.getElementById('copy-g-id').onclick = () => copyText(id);
                 });
                 peer.on('connection', c => { conn = c; bindGuessP2P(); });
@@ -1828,12 +2121,19 @@
             function bindGuessP2P() {
                 document.getElementById('g-mode-label').textContent = "● ONLINE FRIEND LINKED!";
                 showToast("Friend connected to Cipher Duel!");
+                conn.on('open', () => {
+                    conn.send({ type: 'hello', user: sessionState.username });
+                });
                 conn.on('data', data => {
-                    if (data.type === 'set_secret') {
+                    if (data.type === 'hello' && data.user) {
+                        document.getElementById('g-mode-label').textContent = `● LINKED WITH ${data.user}`;
+                    } else if (data.type === 'set_secret') {
                         secretNumber = data.num; attempts = 0;
                         setupPhase.classList.add('hidden');
                         playPhase.classList.remove('hidden');
                         feedbackEl.textContent = "Opponent locked a number! Start guessing!";
+                    } else if (data.type === 'guess_result') {
+                        feedbackEl.textContent = data.msg;
                     }
                 });
             }
